@@ -7,6 +7,8 @@
 *{box-sizing:border-box}
 body{margin:0;color:var(--text);font:16px 'Segoe UI',sans-serif;background:radial-gradient(var(--punkte) .8px,transparent 1px) 0 0/14px 14px,var(--grund)}
 main{--spalte:98px;--kategorie:220px;--breite:calc(var(--kategorie) + var(--spieler,2)*var(--spalte));width:min(1300px,94%);margin:4vh auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(440px,var(--breite) + 2px)),1fr));gap:20px}
+.spielbereich{display:contents}
+.spielbereich>footer{order:1}
 header,footer,.bar,.results{grid-column:1/-1}
 header,nav,.brand,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand svg{width:100px}
@@ -35,18 +37,20 @@ td{text-align:center;border-left:1px solid var(--linie)}
 #name:focus{outline:none;background:var(--kopf)}
 .score button{position:relative;display:block;border:0;width:100%;height:100%;padding:0;border-radius:0;font:700 33px/1 Handschrift,cursive;color:var(--tinte);overflow:hidden}
 .score button span{display:inline-block;rotate:var(--neigung)}
-.score .empty{color:var(--leer);font:400 20px 'Segoe UI',sans-serif}
 .strike svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
 .strike path{vector-effect:non-scaling-stroke}
 .score small{color:var(--rot)}
 .wurf{display:flex;gap:3px;margin-top:4px}
-.wurf svg{width:15px}
+.wurf svg{width:19px}
+.score .wurf{margin-top:2px}
 .wurf svg{fill:#fff9df}
 .wurf rect{fill:#d94a31}
 .wurf .beliebig rect{fill:none;stroke:var(--beliebig);stroke-width:2;stroke-dasharray:4 3}
 .score small{position:absolute;right:10px;top:50%;translate:0 -50%;font-size:12px;background:var(--marke);border-radius:6px;padding:2px 6px}
 .sum>*{background:var(--summe);font-weight:700}
+.bonusstand{font-size:13px;font-variant-numeric:tabular-nums}
 .sum progress{display:block;width:60%;margin:5px auto 0}
+@media(max-width:640px){.bonusstand{font-size:11px}}
 .results,.total th{background:var(--akzent);color:#fffefa}
 .total>*{height:84px;border-color:#ffffff30}
 .total td{font:bold 32px Georgia;font-variant-numeric:lining-nums tabular-nums}
@@ -68,14 +72,14 @@ h1{font-size:44px}.brand svg{width:68px}
 }
 @media(max-width:640px){
 main{margin:16px auto;gap:14px;--kategorie:160px;--spalte:58px}
-header,main>footer{flex-direction:column}
+header,.spielbereich>footer{flex-direction:column}
 nav{width:100%}nav button{flex:1;padding:10px 4px;font-size:14px}
 th{padding:0 8px;font-size:13px}
 .name{font-size:22px;padding:0 3px}
 .score button{font-size:30px}
 .names th,.total th{font-size:19px}
 .wurf{gap:2px}
-.wurf svg{width:14px}
+.wurf svg{width:17px}
 .score small{padding:2px 3px;right:5px}
 dialog footer button{padding:10px}
 }
@@ -102,7 +106,6 @@ progress::-moz-progress-bar{background:#e75837}
 #progress::-moz-progress-bar{background:var(--fortschritt)}
 .names .am-zug{background:color-mix(in srgb,var(--zug) 21%,var(--papier))}
 .score .am-zug{background:color-mix(in srgb,var(--zug) 9%,var(--papier))}
-.score .am-zug .empty{color:color-mix(in srgb,var(--zug) 65%,var(--text))}
 .score .am-zug button:hover{background:color-mix(in srgb,var(--zug) 25%,var(--papier))}
 .sum .am-zug{background:color-mix(in srgb,var(--zug) 14%,var(--summe))}
 .total .am-zug{background:color-mix(in srgb,var(--zug) 10%,var(--akzent))}
@@ -138,7 +141,11 @@ progress::-moz-progress-bar{background:#e75837}
 .stempel{display:inline-block;padding:1px 7px;border:2px solid;border-radius:6px;color:var(--rot);font:bold 18px/1.2 Georgia;rotate:-8deg}
 #siegerblatt{padding:7px 14px;font-size:13px;white-space:nowrap}
 #finale{width:min(560px,96vw);padding:30px;box-shadow:0 6px var(--kante),0 24px 60px #102e2944}
-#sieger{margin:0 0 20px;font:700 clamp(40px,11vw,60px)/1 Handschrift,cursive;letter-spacing:0;color:var(--tinte);text-align:center}
+.krone,.schwung{display:block;margin:auto}
+.krone{width:106px;color:var(--text)}
+.schwung{width:min(65%,220px);margin:0 auto 18px;fill:none;stroke:var(--rot);stroke-linecap:round;stroke-width:3}
+#finale{--finalzeit:calc(var(--anzahl)*var(--takt))}
+#sieger{margin:0;overflow-wrap:anywhere;font:700 clamp(40px,11vw,60px)/1 Handschrift,cursive;letter-spacing:0;color:var(--tinte);text-align:center}
 #rangliste{list-style:none;margin:0 0 24px;padding:0}
 #rangliste li{display:flex;align-items:center;gap:14px;padding:12px 14px;border-bottom:1px solid var(--linie)}
 #rangliste .erster{background:var(--kopf);border-radius:14px;border-color:transparent}
@@ -151,9 +158,13 @@ progress::-moz-progress-bar{background:#e75837}
 @media(prefers-reduced-motion:no-preference){
   .gestempelt{animation:stempeln .4s .3s cubic-bezier(.3,0,.6,1) backwards}
   @keyframes stempeln{from{opacity:0;scale:3}70%{opacity:1;scale:.9}}
-  #rangliste li{animation:aufdecken .4s calc(var(--von-hinten)*.35s) ease-out backwards}
+  #rangliste li{animation:aufdecken .4s calc(var(--von-hinten)*var(--takt)) ease-out backwards}
   @keyframes aufdecken{from{opacity:0;translate:0 12px}}
-  #sieger{animation:schreiben .7s calc(var(--anzahl)*.35s) ease-out backwards}
+  #sieger{animation:schreiben .6s var(--finalzeit) ease-out backwards}
+  .krone{animation:krönen .5s var(--finalzeit) ease-out backwards}
+  @keyframes krönen{from{opacity:0;transform:translateY(-14px) rotate(-12deg)}70%{transform:translateY(3px) rotate(3deg)}}
+  .schwung path{stroke-dasharray:1;animation:unterstreichen .45s calc(var(--finalzeit) + .5s) ease-out backwards}
+  @keyframes unterstreichen{from{stroke-dashoffset:1}}
   #auftritt:not([hidden]){position:fixed;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:28px;overflow:hidden;pointer-events:none;background:color-mix(in srgb,var(--grund) 90%,transparent);animation:auftritt 2.2s both}
   @keyframes auftritt{0%,100%{opacity:0}8%,85%{opacity:1}}
   #auftritt .wurf{gap:min(2vw,16px)}
@@ -174,9 +185,11 @@ progress::-moz-progress-bar{background:#e75837}
   #rangliste b{font-size:28px}
 }
 @media(max-width:980px){
-  html{scroll-padding-bottom:90px}
-  main{display:flex;flex-direction:column}
-  .results{position:sticky;bottom:8px;z-index:1;scrollbar-width:none;box-shadow:0 6px 20px #0b302d66}
+  main{width:100%;margin:0;height:100dvh;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  .spielbereich{display:flex;flex-direction:column;gap:14px;overflow-y:auto;padding:16px 3%;scroll-padding:12px}
+  .spielbereich>*{flex:none}
+  .results{margin:0 3%;box-shadow:0 3px 12px #0b302d30}
+  .spielbereich,.results{scrollbar-width:none}
   .total>*{height:64px}
   .total span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }

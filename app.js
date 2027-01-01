@@ -132,6 +132,7 @@ const öffneFinale = () => {
   }
   $('sieger').textContent = siegertext(liste)
   $('sieger').style.setProperty('--farbe', liste[0].spieler.farbe)
+  $('finale').style.setProperty('--takt', Math.min(0.24, 1.2 / liste.length) + 's')
   $('finale').style.setProperty('--anzahl', liste.length)
   $('rangliste').replaceChildren(
     ...liste.map(({ spieler, rang, gesamt, bonus, besterWurf }, k) => {
@@ -282,7 +283,7 @@ const render = () => {
   kategorien.forEach(([name], i) => {
     row(name, 'score', (cell, spieler, j) => {
       const v = spieler.punkte[i]
-      const b = button(v == null ? '–' : '', () => öffneAuswahl(spieler, i))
+      const b = button('', () => öffneAuswahl(spieler, i))
       if (v === 0) b.innerHTML = strich
       else if (v != null) {
         const zahl = document.createElement('span')
@@ -316,8 +317,12 @@ const render = () => {
           stempel.id = 'bonus-' + j
           return cell.append(stempel)
         }
-        cell.textContent = '–'
+        const fehlt = 63 - summen[j].oben
+        const fertig = spieler.punkte.slice(0, 6).every(wert => wert != null)
+        cell.classList.add('bonusstand')
+        cell.textContent = fertig ? '0' : 'Noch ' + fehlt
         const meter = document.createElement('progress')
+        meter.setAttribute('aria-label', 'Bonuspunkte sammeln · ' + spieler.name)
         meter.max = 63
         meter.value = summen[j].oben
         cell.append(meter)
