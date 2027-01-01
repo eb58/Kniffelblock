@@ -207,6 +207,7 @@ const spaltenmenü = (spieler, j, tabelle) => {
     )
   }
   dialog.showModal()
+  input.select()
 }
 $('fertig').onclick = () => $('spalte').close()
 $('spalte').onclose = () => render()
@@ -370,7 +371,6 @@ $('add').onclick = () => {
   render()
   document.querySelectorAll('.sheet').forEach(el => (el.scrollLeft = el.scrollWidth))
   $('board').querySelector('.names td:last-child button').click()
-  $('name').select()
 }
 $('reset').onclick = () => {
   nachfragen(
