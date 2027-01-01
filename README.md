@@ -4,10 +4,12 @@ Ein digitaler Punkteblock für den Spieltisch. Ihr würfelt mit fünf echten Wü
 
 ## Losspielen
 
-1. Das Repository über **Code → Download ZIP** herunterladen und entpacken.
-2. [index.html](index.html) aus dem entpackten Ordner im Browser öffnen. Die App läuft offline, ohne Installation oder Server.
-3. Einen Namen im Tabellenkopf antippen, um ihn zu ändern oder die Person zu verschieben oder zu entfernen. Mit **＋ Spieler** fügt ihr Personen hinzu.
-4. Nach dem Würfeln in der eigenen Spalte die gewünschte Kategorie wählen und die Punkte antippen. Wählt **Streichen**, wenn ihr für das Feld keine Punkte eintragen wollt.
+**[Kniffelblock im Browser öffnen](https://eb58.github.io/kniffelblock/)**
+
+Für das Spielen ohne Internet das Repository über **Code → Download ZIP** herunterladen, entpacken und [index.html](index.html) im Browser öffnen. Eine Installation oder ein Server ist nicht nötig.
+
+1. Einen Namen im Tabellenkopf antippen, um ihn zu ändern oder die Person zu verschieben oder zu entfernen. Mit **＋ Spieler** fügt ihr Personen hinzu.
+2. Nach dem Würfeln in der eigenen Spalte die gewünschte Kategorie wählen und die Punkte antippen. Wählt **Streichen**, wenn ihr für das Feld keine Punkte eintragen wollt.
 
 ## Sitzordnung ändern
 
@@ -44,7 +46,7 @@ Der Block folgt dem hellen oder dunklen Farbschema des Geräts. Auf schmalen Bil
 
 ## Spielstand
 
-Der Block speichert nach jeder Änderung automatisch im aktuellen Browser auf diesem Gerät. Öffnet die Datei zum Weiterspielen im selben Browserprofil am selben Speicherort. Beim Löschen der Browserdaten kann der Spielstand verloren gehen. Ist ein Spielstand beschädigt, beginnt ein neues Spiel und die unlesbaren Daten bleiben im Browserspeicher unter `kniffelblock.v1.defekt` erhalten.
+Der Block speichert nach jeder Änderung automatisch im aktuellen Browser auf diesem Gerät. Öffnet den Block zum Weiterspielen im selben Browserprofil über denselben Link oder dieselbe Datei. Die Online-Fassung und die heruntergeladene Datei haben getrennte Spielstände. Beim Löschen der Browserdaten kann der Spielstand verloren gehen. Ist ein Spielstand beschädigt, beginnt ein neues Spiel und die unlesbaren Daten bleiben im Browserspeicher unter `kniffelblock.v1.defekt` erhalten.
 
 **Neues Spiel** setzt nach Bestätigung alle Punkte zurück und behält die Namen bei.
 
