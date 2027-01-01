@@ -1,0 +1,41 @@
+﻿<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kniffelblock</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 120 100" aria-hidden="true">
+<g stroke="#183d37" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M5 45l13 3M12 25l12 9M30 13l4 10M89 76l11 8M96 62l15 2" fill="none"/>
+<g transform="rotate(-16 60 50)">
+<path fill="#ad3827" d="M24 28L46 13H93Q99 13 99 19V63L79 82H30Z"/>
+<path fill="#ff956b" d="M24 30L46 13H94Q98 13 97 17L78 33Z"/>
+<rect x="22" y="28" width="57" height="56" rx="9" fill="#ec5238"/>
+</g></g>
+<g fill="#fff9df" transform="rotate(-16 60 50)">
+<circle cx="36" cy="42" r="5"/><circle cx="65" cy="42" r="5"/><circle cx="50" cy="56" r="5"/><circle cx="36" cy="70" r="5"/><circle cx="65" cy="70" r="5"/>
+<ellipse cx="60" cy="20" rx="7" ry="3"/><ellipse cx="89" cy="37" rx="4" ry="6"/><ellipse cx="89" cy="59" rx="4" ry="6"/></g></svg>
+<h1>Kniffelblock</h1></div>
+<nav><button id="add">＋ Spieler</button><button id="reset">↻ &nbsp;Neue Runde</button></nav>
+</header>
+<div class="bar"><strong id="status" aria-live="polite"></strong><progress id="progress"></progress></div>
+<div class="sheet"><table id="board" aria-label="Augen"></table></div>
+<div class="sheet"><table id="lower" aria-label="Kombinationen"></table></div>
+<div class="sheet results"><table id="result" aria-label="Gesamtpunkte"></table></div>
+<footer><span>Feld wählen zum Eintragen · 0 zum Streichen</span><small id="save"></small></footer>
+</main>
+<dialog id="picker"><h2 id="title"></h2><p id="hint"></p><div id="options"></div><footer><button id="clear">Eintrag löschen</button><button id="close">Abbrechen</button></footer></dialog>
+<dialog id="entscheidung" aria-labelledby="frage" aria-describedby="folge">
+  <h2 id="frage"></h2>
+  <p id="folge"></p>
+  <footer>
+    <button id="abbrechen" autofocus>Abbrechen</button>
+    <button id="ausführen"></button>
+  </footer>
+</dialog>
+<script src="scores.js"></script>
+<script src="app.js"></script>
+</html>
+
