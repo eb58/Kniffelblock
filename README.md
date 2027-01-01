@@ -6,8 +6,12 @@ Ein digitaler Punkteblock für den Spieltisch. Ihr würfelt mit fünf echten Wü
 
 1. Das Repository über **Code → Download ZIP** herunterladen und entpacken.
 2. [index.html](index.html) aus dem entpackten Ordner im Browser öffnen. Die App läuft offline, ohne Installation oder Server.
-3. Die Namen direkt im Tabellenkopf ändern. Mit **＋ Spieler** fügt ihr Personen hinzu, mit **×** neben dem Namen entfernt ihr sie samt ihren Einträgen.
+3. Die Namen direkt im Tabellenkopf ändern. Mit **＋ Spieler** fügt ihr Personen hinzu, über den Griff neben dem Namen könnt ihr sie verschieben oder entfernen.
 4. Nach dem Würfeln in der eigenen Spalte die gewünschte Kategorie wählen und die Punkte antippen. Wählt **Streichen**, wenn ihr für das Feld keine Punkte eintragen wollt.
+
+## Sitzordnung ändern
+
+Zieht den Sechs-Punkte-Griff auf einen anderen Spaltenkopf. Auf dem Smartphone tippt ihr den Griff an und wählt **Links** oder **Rechts**. Die neue Reihenfolge gilt für beide Tabellen und die Gesamtwertung. Punkte, Farbe und aktueller Zug bleiben bei der jeweiligen Person.
 
 ## So funktioniert die Rundensperre
 

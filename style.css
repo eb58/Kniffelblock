@@ -127,3 +127,12 @@ th{padding:0 5px}
   main:has(#board .names td:nth-of-type(4)) .combo{display:none}
   .names th{font-size:16px}
 }
+.names .griff{cursor:grab;width:23px;height:32px;vertical-align:middle;padding:0}
+.griff::after{content:'';display:block;margin:auto;width:12px;height:18px;background:radial-gradient(circle,#51665d 1.5px,transparent 1.8px) 0 0/6px 6px}
+.griff:active{cursor:grabbing}
+.names .ziel{box-shadow:inset 0 0 0 3px #29877b;background:#d7ede2}
+.richtung{display:flex;gap:10px;margin-bottom:24px}
+.richtung button{flex:1;padding-inline:6px}
+#entfernen{color:#ad3827;border-color:transparent}
+#fertig{background:#183d37;color:white}
+@media(min-width:641px){.names input{width:min(140px,calc(100% - 39px))}}

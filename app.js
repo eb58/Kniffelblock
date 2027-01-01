@@ -1,14 +1,17 @@
 ﻿const $ = id => document.getElementById(id)
-const erstelleSpieler = name => ({ name, punkte: Array(kategorien.length).fill(null) })
+
 const colors = ['#ed5939', '#29877b', '#e6a233', '#8672b5', '#4886bf']
+const erstelleSpieler = (name, farbe) => ({ name, farbe, punkte: Array(kategorien.length).fill(null) })
 const key = 'kniffelblock.v1'
-let spielerListe = [erstelleSpieler('Spieler 1'), erstelleSpieler('Spieler 2')]
+let spielerListe = [erstelleSpieler('Spieler 1', colors[0]), erstelleSpieler('Spieler 2', colors[1])]
 let amZug = 0
 // Das Speicherformat v1 verwendet weiterhin den Schlüssel „scores“.
 try {
   const daten = JSON.parse(localStorage.getItem(key))
   if (daten?.length) {
-    spielerListe = daten.map(({ name, scores }) => ({ name, punkte: scores }))
+    spielerListe = daten.map(({ name, scores, farbe }, j) => ({
+      name, punkte: scores, farbe: farbe ?? colors[j % colors.length],
+    }))
     amZug = Math.max(0, daten.findIndex(spieler => spieler.amZug))
   }
 } catch {}
@@ -17,7 +20,7 @@ const save = () => {
     localStorage.setItem(
       key,
       JSON.stringify(
-        spielerListe.map(({ name, punkte }, j) => ({ name, scores: punkte, amZug: j === amZug })),
+        spielerListe.map(({ name, punkte, farbe }, j) => ({ name, farbe, scores: punkte, amZug: j === amZug })),
       ),
     )
     $('save').textContent = '✓ Lokal gespeichert'
@@ -69,6 +72,78 @@ const nachfragen = (frage, folge, aktion, ausführen) => {
   dialog.showModal()
 }
 
+const umsortieren = (von, nach) => {
+  if (von === nach) return
+  const aktiv = spielerListe[amZug]
+  spielerListe = verschiebeSpalte(spielerListe, von, nach)
+  amZug = spielerListe.indexOf(aktiv)
+  render()
+}
+
+const spaltenmenü = (spieler, j, tabelle) => {
+  const dialog = $('spalte')
+  $('spaltenname').textContent = spieler.name
+  const verschieben = ziel => {
+    dialog.close()
+    umsortieren(j, ziel)
+    tabelle.rows[0].cells[ziel + 1].querySelector('button').focus()
+  }
+  $('links').disabled = j === 0
+  $('rechts').disabled = j === spielerListe.length - 1
+  $('links').onclick = () => verschieben(j - 1)
+  $('rechts').onclick = () => verschieben(j + 1)
+  $('entfernen').onclick = () => {
+    dialog.close()
+    nachfragen(
+      spieler.name + ' entfernen?',
+      'Alle Einträge von ' + spieler.name + ' gehen verloren. Die anderen spielen weiter.',
+      'Entfernen',
+      () => {
+        if (j < amZug) amZug--
+        spielerListe.splice(j, 1)
+      },
+    )
+  }
+  dialog.showModal()
+}
+$('fertig').onclick = () => $('spalte').close()
+
+const spaltengriff = (cell, spieler, j) => {
+  const tabelle = cell.closest('table')
+  const griff = button('', () => spaltenmenü(spieler, j, tabelle))
+  griff.title = 'Zum Verschieben ziehen oder für Optionen antippen'
+  griff.setAttribute('aria-label', 'Spalte ' + (j + 1) + ' verschieben oder entfernen')
+  griff.setAttribute('aria-haspopup', 'dialog')
+  griff.className = 'griff'
+  griff.draggable = true
+  griff.ondragstart = event => {
+    event.dataTransfer.effectAllowed = 'move'
+    event.dataTransfer.setDragImage(cell, cell.offsetWidth / 2, 20)
+    tabelle.dataset.von = j
+  }
+  const aufräumen = () => {
+    delete tabelle.dataset.von
+    tabelle.querySelector('.ziel')?.classList.remove('ziel')
+  }
+  griff.ondragend = aufräumen
+  cell.ondragover = event => {
+    if (tabelle.dataset.von == null) return
+    event.preventDefault()
+    cell.classList.add('ziel')
+  }
+  cell.ondragleave = event => {
+    if (!cell.contains(event.relatedTarget)) cell.classList.remove('ziel')
+  }
+  cell.ondrop = event => {
+    if (tabelle.dataset.von == null) return
+    event.preventDefault()
+    const von = Number(tabelle.dataset.von)
+    aufräumen()
+    umsortieren(von, j)
+  }
+  cell.append(griff)
+}
+
 const render = () => {
   document.querySelector('main').style.setProperty('--spieler', spielerListe.length)
   let board = $('board')
@@ -76,7 +151,7 @@ const render = () => {
   board.replaceChildren()
   const darfEintragen = rundenstand(summen)
   amZug = nächsterZug(darfEintragen, Math.max(0, amZug))
-  document.querySelector('main').style.setProperty('--zug', colors[amZug % colors.length] || '#183d37')
+  document.querySelector('main').style.setProperty('--zug', spielerListe[amZug]?.farbe || '#183d37')
   save()
   const row = (label, style, fill) => {
     const tr = board.insertRow()
@@ -113,23 +188,9 @@ const render = () => {
           .forEach((el, k) => (el.value = spielerListe[k % spielerListe.length].name))
         updateStatus()
       }
-      cell.style.setProperty('--color', colors[j % colors.length])
+      cell.style.setProperty('--color', spieler.farbe)
       cell.append(input)
-      if (spielerListe.length > 1) {
-        const remove = button('×', () => {
-          nachfragen(
-            spieler.name + ' entfernen?',
-            'Alle Einträge von ' + spieler.name + ' gehen verloren. Die anderen spielen weiter.',
-            'Entfernen',
-            () => {
-              if (j < amZug) amZug--
-              spielerListe.splice(j, 1)
-            },
-          )
-        })
-        remove.setAttribute('aria-label', spieler.name + ' entfernen')
-        cell.append(remove)
-      }
+      if (spielerListe.length > 1) spaltengriff(cell, spieler, j)
     })
   }
   names('Augen')
@@ -212,7 +273,9 @@ const updateStatus = () => {
   }
 }
 $('add').onclick = () => {
-  spielerListe.push(erstelleSpieler('Spieler ' + (spielerListe.length + 1)))
+  const frei = colors.find(farbe => !spielerListe.some(spieler => spieler.farbe === farbe))
+  const farbe = frei ?? colors[spielerListe.length % colors.length]
+  spielerListe.push(erstelleSpieler('Spieler ' + (spielerListe.length + 1), farbe))
   render()
   const input = document.querySelector('.names td:last-child input')
   document.querySelectorAll('.sheet').forEach(el => (el.scrollLeft = el.scrollWidth))
@@ -226,7 +289,7 @@ $('reset').onclick = () => {
     'Neu starten',
     () => {
       amZug = 0
-      spielerListe = spielerListe.map(spieler => erstelleSpieler(spieler.name))
+      spielerListe = spielerListe.map(spieler => erstelleSpieler(spieler.name, spieler.farbe))
     },
   )
 }

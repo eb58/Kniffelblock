@@ -38,3 +38,13 @@ test('Zugfolge überspringt belegte Spalten und läuft im Kreis', () => {
   assert.equal(nächsterZug([true], 1), 0)
   assert.equal(nächsterZug([false, false]), -1)
 })
+
+const { verschiebeSpalte } = require('./scores')
+test('Spalte mit Punkten und Farbe in beide Richtungen verschieben', () => {
+  const maya = { name: 'Maya', punkte: [2], farbe: 'rot' }
+  const liste = [maya, { name: 'Erich' }, { name: 'Mira' }]
+  const neu = verschiebeSpalte(liste, 0, 2)
+  assert.equal(neu[2], maya)
+  assert.deepEqual(neu.map(s => s.name), ['Erich', 'Mira', 'Maya'])
+  assert.deepEqual(verschiebeSpalte(neu, 2, 0), liste)
+})

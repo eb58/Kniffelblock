@@ -39,4 +39,11 @@ const nächsterZug = (offen, start = 0) => {
   return -1
 }
 
-if (typeof module !== 'undefined') module.exports = { kategorien, berechneSummen, rundenstand, nächsterZug }
+const verschiebeSpalte = (liste, von, nach) => {
+  const neu = [...liste]
+  const [spieler] = neu.splice(von, 1)
+  neu.splice(nach, 0, spieler)
+  return neu
+}
+
+if (typeof module !== 'undefined') module.exports = { kategorien, berechneSummen, rundenstand, nächsterZug, verschiebeSpalte }

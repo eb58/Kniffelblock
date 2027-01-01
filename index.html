@@ -27,6 +27,18 @@
 <footer><span>Feld wählen, dann Punkte eintragen oder streichen</span><small id="save"></small></footer>
 </main>
 <dialog id="picker"><h2 id="title"></h2><p id="hint"></p><div id="options"></div><footer><button id="clear">Eintrag löschen</button><button id="close">Abbrechen</button></footer></dialog>
+<dialog id="spalte" aria-labelledby="spaltenname">
+  <h2 id="spaltenname"></h2>
+  <p>Spalte verschieben</p>
+  <div class="richtung">
+    <button id="links">← Links</button>
+    <button id="rechts">Rechts →</button>
+  </div>
+  <footer>
+    <button id="entfernen">Entfernen</button>
+    <button id="fertig" autofocus>Schließen</button>
+  </footer>
+</dialog>
 <dialog id="entscheidung" aria-labelledby="frage" aria-describedby="folge">
   <h2 id="frage"></h2>
   <p id="folge"></p>
