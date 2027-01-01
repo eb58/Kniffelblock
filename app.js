@@ -2,15 +2,13 @@
 
 const colors = ['#ed5939', '#29877b', '#e6a233', '#8672b5', '#4886bf']
 const erstelleSpieler = (name, farbe, einstieg = 0) => ({ name, farbe, einstieg, punkte: Array(kategorien.length).fill(null) })
-const key = 'wuerfelblock.v1'
-// Spielstände aus der Zeit vor der Umbenennung werden weiterhin gelesen.
-const alterKey = 'kniffelblock.v1'
+const key = 'kniffelblock.v1'
 let spielerListe = [erstelleSpieler('Spieler 1', colors[0]), erstelleSpieler('Spieler 2', colors[1])]
 let amZug = 0
 // Das Speicherformat v1 verwendet weiterhin den Schlüssel „scores“.
 let ladehinweis = ''
 try {
-  const text = localStorage.getItem(key) ?? localStorage.getItem(alterKey)
+  const text = localStorage.getItem(key)
   const stand = leseSpielstand(text)
   if (stand) {
     spielerListe = stand.spieler.map((spieler, j) => ({ ...spieler, farbe: spieler.farbe ?? colors[j % colors.length] }))
@@ -57,14 +55,14 @@ const zeichneWürfel = augen => {
   )
   return `<svg viewBox="0 0 24 24"${augen ? '' : ' class="beliebig"'}><rect x="1" y="1" width="22" height="22" rx="5"/>${punkte.join('')}</svg>`
 }
-const FÜNFERPASCH = 11
+const KNIFFEL = 11
 const erstelleStempel = () => {
   const stempel = document.createElement('span')
   stempel.className = 'stempel'
   stempel.textContent = '+35'
   return stempel
 }
-$('auftritt').querySelector('.wurf').innerHTML = würfelbilder[FÜNFERPASCH].map(zeichneWürfel).join('')
+$('auftritt').querySelector('.wurf').innerHTML = würfelbilder[KNIFFEL].map(zeichneWürfel).join('')
 const strich = '<svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M10 37C31 33 62 22 91 11"/></svg>'
 
 const öffneAuswahl = (spieler, i) => {
@@ -75,7 +73,7 @@ const öffneAuswahl = (spieler, i) => {
     const index = spielerListe.indexOf(spieler)
     const lief = amZug >= 0
     const hatteBonus = berechneSummen(spieler.punkte).bonus
-    const fünferpasch = i === FÜNFERPASCH && v && spieler.punkte[i] !== v && matchMedia('(prefers-reduced-motion:no-preference)').matches
+    const kniffel = i === KNIFFEL && v && spieler.punkte[i] !== v && matchMedia('(prefers-reduced-motion:no-preference)').matches
     if (spieler.punkte[i] == null) amZug = index + 1
     if (v == null) amZug = index
     spieler.punkte[i] = v
@@ -83,12 +81,12 @@ const öffneAuswahl = (spieler, i) => {
     render()
     if (v != null) $('feld-' + i + '-' + index).classList.add('frisch')
     if (!hatteBonus) $('bonus-' + index)?.classList.add('gestempelt')
-    if (fünferpasch) {
+    if (kniffel) {
       $('auftritt').style.setProperty('--farbe', spieler.farbe)
       $('auftritt').hidden = false
       setTimeout(() => ($('auftritt').hidden = true), 2200)
     }
-    if (lief && amZug < 0) setTimeout(öffneFinale, fünferpasch ? 2300 : 600)
+    if (lief && amZug < 0) setTimeout(öffneFinale, kniffel ? 2300 : 600)
   }
   $('options').replaceChildren(
     ...[0, ...werte].map(v => {

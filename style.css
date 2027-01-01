@@ -174,7 +174,7 @@ progress::-moz-progress-bar{background:#e75837}
   #auftritt .wurf svg:nth-child(4){rotate:9deg;animation-delay:.27s}
   #auftritt .wurf svg:nth-child(5){rotate:-5deg;animation-delay:.36s}
   @keyframes fallen{from{translate:0 -80vh;rotate:-300deg}60%{translate:0;animation-timing-function:ease-out}78%{translate:0 -28px;animation-timing-function:ease-in}}
-  #auftritt strong{font:700 clamp(48px,15vw,140px)/1 Handschrift,cursive;color:var(--tinte);padding:0 .1em;animation:schreiben .5s .9s ease-out backwards}
+  #auftritt strong{font:700 clamp(72px,20vw,150px)/1 Handschrift,cursive;color:var(--tinte);padding:0 .1em;animation:schreiben .5s .9s ease-out backwards}
 }
 @media(max-width:640px){
   #finale{padding:22px 14px}

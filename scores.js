@@ -10,7 +10,7 @@ const kategorien = [
   ['Full House', [25], 'Drei gleiche und zwei weitere gleiche Würfel.'],
   ['Kleine Straße', [30], 'Vier aufeinanderfolgende Zahlen.'],
   ['Große Straße', [40], 'Fünf aufeinanderfolgende Zahlen.'],
-  ['Fünferpasch', [50], 'Fünf gleiche Würfel.'],
+  ['Kniffel', [50], 'Fünf gleiche Würfel.'],
   ['Chance', range(26, 5), 'Alle Augen zählen.'],
 ]
 const berechneSummen = punkte => {

@@ -1,10 +1,10 @@
-# Würfelblock
+# Kniffelblock
 
 Ein digitaler Punkteblock für den Spieltisch. Ihr würfelt mit fünf echten Würfeln und tragt eure Ergebnisse auf einem gemeinsamen Gerät ein. Der Block berechnet Summen und Bonus und zeigt an, wer noch dran ist.
 
 ## Losspielen
 
-**[Würfelblock im Browser öffnen](https://eb58.github.io/wuerfelblock/)**
+**[Kniffelblock im Browser öffnen](https://eb58.github.io/kniffelblock/)**
 
 Für das Spielen ohne Internet das Repository über **Code → Download ZIP** herunterladen, entpacken und [index.html](index.html) im Browser öffnen. Eine Installation oder ein Server ist nicht nötig.
 
@@ -33,12 +33,12 @@ Pro Runde trägt jede Person genau einmal ein. Die Statuszeile und die eingefär
 | Full House | 25 für einen Drilling und ein Paar verschiedener Augenzahlen |
 | Kleine Straße | 30 für vier aufeinanderfolgende Zahlen |
 | Große Straße | 40 für fünf aufeinanderfolgende Zahlen |
-| Fünferpasch | 50 für fünf gleiche Würfel |
+| Kniffel | 50 für fünf gleiche Würfel |
 | Chance | Summe aller Augen |
 
 Sind alle 13 Kategorien pro Person ausgefüllt, öffnet sich das Siegerblatt mit Rangliste, Bonus und dem besten Wurf jeder Person, also dem Feld mit den meisten Punkten. Bei Gleichstand teilen sich alle denselben Rang. Über **Siegerblatt** in der Statuszeile lässt es sich wieder öffnen.
 
-Ein Fünferpasch und der Bonus werden kurz animiert. Wer im Betriebssystem reduzierte Bewegung eingestellt hat, sieht keine Animationen.
+Ein Kniffel und der Bonus werden kurz animiert. Wer im Betriebssystem reduzierte Bewegung eingestellt hat, sieht keine Animationen.
 
 ## Anzeige
 
@@ -46,7 +46,7 @@ Der Block folgt dem hellen oder dunklen Farbschema des Geräts. Auf schmalen Bil
 
 ## Spielstand
 
-Der Block speichert nach jeder Änderung automatisch im aktuellen Browser auf diesem Gerät. Öffnet den Block zum Weiterspielen im selben Browserprofil über denselben Link oder dieselbe Datei. Die Online-Fassung und die heruntergeladene Datei haben getrennte Spielstände. Beim Löschen der Browserdaten kann der Spielstand verloren gehen. Ist ein Spielstand beschädigt, beginnt ein neues Spiel und die unlesbaren Daten bleiben im Browserspeicher unter `wuerfelblock.v1.defekt` erhalten.
+Der Block speichert nach jeder Änderung automatisch im aktuellen Browser auf diesem Gerät. Öffnet den Block zum Weiterspielen im selben Browserprofil über denselben Link oder dieselbe Datei. Die Online-Fassung und die heruntergeladene Datei haben getrennte Spielstände. Beim Löschen der Browserdaten kann der Spielstand verloren gehen. Ist ein Spielstand beschädigt, beginnt ein neues Spiel und die unlesbaren Daten bleiben im Browserspeicher unter `kniffelblock.v1.defekt` erhalten.
 
 **Neues Spiel** setzt nach Bestätigung alle Punkte zurück und behält die Namen bei.
 

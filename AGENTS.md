@@ -27,4 +27,4 @@
 - node --test für die Fachlogik.
 - Änderungen an der Oberfläche breit und schmal (≤ 640 px) im Browser prüfen. Punkte eintragen, streichen, korrigieren und die Summen kontrollieren.
 
-- Für Rückfragen und Meldungen eigene Oberflächen im Stil des Würfelblocks verwenden. Keine Browserdialoge mit alert, confirm oder prompt.
+- Für Rückfragen und Meldungen eigene Oberflächen im Stil des Kniffelblocks verwenden. Keine Browserdialoge mit alert, confirm oder prompt.
