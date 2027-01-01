@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kniffelblock</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <main>
 <header>
@@ -18,25 +19,26 @@
 <circle cx="36" cy="42" r="5"/><circle cx="65" cy="42" r="5"/><circle cx="50" cy="56" r="5"/><circle cx="36" cy="70" r="5"/><circle cx="65" cy="70" r="5"/>
 <ellipse cx="60" cy="20" rx="7" ry="3"/><ellipse cx="89" cy="37" rx="4" ry="6"/><ellipse cx="89" cy="59" rx="4" ry="6"/></g></svg>
 <h1>Kniffelblock</h1></div>
-<nav><button id="add">＋ Spieler</button><button id="reset">↻ &nbsp;Neue Runde</button></nav>
+<nav><button id="add">＋ Spieler</button><button id="reset">↻ &nbsp;Neues Spiel</button></nav>
 </header>
-<div class="bar"><strong id="status" aria-live="polite"></strong><progress id="progress" aria-label="Spielfortschritt"></progress><span id="runde"></span></div>
+<div class="bar"><strong id="status" aria-live="polite"></strong><progress id="progress" aria-label="Spielfortschritt"></progress><span id="runde"></span><button id="siegerblatt" hidden>Siegerblatt</button></div>
 <div class="sheet"><table id="board" aria-label="Augen"></table></div>
 <div class="sheet"><table id="lower" aria-label="Kombinationen"></table></div>
 <div class="sheet results"><table id="result" aria-label="Gesamtpunkte"></table></div>
-<footer><span>Feld wählen, dann Punkte eintragen oder streichen</span><small id="save"></small></footer>
+<footer><span>Feld antippen zum Eintragen, Namen antippen zum Ändern</span><small id="save"></small></footer>
 </main>
-<dialog id="picker"><h2 id="title"></h2><p id="hint"></p><div id="options"></div><footer><button id="clear">Eintrag löschen</button><button id="close">Abbrechen</button></footer></dialog>
-<dialog id="spalte" aria-labelledby="spaltenname">
-  <h2 id="spaltenname"></h2>
-  <p>Spalte verschieben</p>
+<dialog id="picker" aria-labelledby="title"><h2 id="title"></h2><p id="hint"></p><div id="options"></div><footer><button id="clear">Eintrag löschen</button><button id="close">Abbrechen</button></footer></dialog>
+<dialog id="spalte" aria-labelledby="spaltentitel">
+  <h2 id="spaltentitel">Name und Platz</h2>
+  <input id="name" maxlength="24" aria-label="Name" autocomplete="off" autofocus>
+  <p id="einstieg"></p>
   <div class="richtung">
     <button id="links">← Links</button>
     <button id="rechts">Rechts →</button>
   </div>
   <footer>
     <button id="entfernen">Entfernen</button>
-    <button id="fertig" autofocus>Schließen</button>
+    <button id="fertig">Fertig</button>
   </footer>
 </dialog>
 <dialog id="entscheidung" aria-labelledby="frage" aria-describedby="folge">
@@ -47,6 +49,15 @@
     <button id="ausführen"></button>
   </footer>
 </dialog>
+<dialog id="finale" aria-labelledby="sieger">
+  <h2 id="sieger" class="tinte"></h2>
+  <ol id="rangliste"></ol>
+  <footer>
+    <button id="nochmal">Neues Spiel</button>
+    <button id="finaleschließen" autofocus>Schließen</button>
+  </footer>
+</dialog>
+<div id="auftritt" aria-hidden="true" hidden><div class="wurf"></div><strong class="tinte">Kniffel!</strong></div>
 <script src="scores.js"></script>
 <script src="app.js"></script>
 </html>

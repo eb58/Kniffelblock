@@ -1,18 +1,21 @@
 ﻿const $ = id => document.getElementById(id)
 
 const colors = ['#ed5939', '#29877b', '#e6a233', '#8672b5', '#4886bf']
-const erstelleSpieler = (name, farbe) => ({ name, farbe, punkte: Array(kategorien.length).fill(null) })
+const erstelleSpieler = (name, farbe, einstieg = 0) => ({ name, farbe, einstieg, punkte: Array(kategorien.length).fill(null) })
 const key = 'kniffelblock.v1'
 let spielerListe = [erstelleSpieler('Spieler 1', colors[0]), erstelleSpieler('Spieler 2', colors[1])]
 let amZug = 0
 // Das Speicherformat v1 verwendet weiterhin den Schlüssel „scores“.
+let ladehinweis = ''
 try {
-  const daten = JSON.parse(localStorage.getItem(key))
-  if (daten?.length) {
-    spielerListe = daten.map(({ name, scores, farbe }, j) => ({
-      name, punkte: scores, farbe: farbe ?? colors[j % colors.length],
-    }))
-    amZug = Math.max(0, daten.findIndex(spieler => spieler.amZug))
+  const text = localStorage.getItem(key)
+  const stand = leseSpielstand(text)
+  if (stand) {
+    spielerListe = stand.spieler.map((spieler, j) => ({ ...spieler, farbe: spieler.farbe ?? colors[j % colors.length] }))
+    amZug = stand.amZug
+  } else if (text) {
+    localStorage.setItem(key + '.defekt', text)
+    ladehinweis = 'Der alte Spielstand war nicht lesbar. Eine Kopie ist gesichert.'
   }
 } catch {}
 const save = () => {
@@ -20,7 +23,7 @@ const save = () => {
     localStorage.setItem(
       key,
       JSON.stringify(
-        spielerListe.map(({ name, punkte, farbe }, j) => ({ name, farbe, scores: punkte, amZug: j === amZug })),
+        spielerListe.map(({ name, punkte, farbe, einstieg }, j) => ({ name, farbe, einstieg, scores: punkte, amZug: j === amZug })),
       ),
     )
     $('save').textContent = '✓ Lokal gespeichert'
@@ -34,17 +37,56 @@ const button = (label, action) => {
   b.onclick = action
   return b
 }
+// 0 steht für einen beliebigen Würfel ohne Augen.
+const würfelbilder = [
+  ...[1, 2, 3, 4, 5, 6].map(augen => [augen, 0, 0, 0, 0]),
+  [4, 4, 4, 0, 0],
+  [5, 5, 5, 5, 0],
+  [3, 3, 3, 6, 6],
+  [2, 3, 4, 5, 0],
+  [2, 3, 4, 5, 6],
+  [6, 6, 6, 6, 6],
+  [0, 0, 0, 0, 0],
+]
+const augenpositionen = ['', '5', '19', '159', '1379', '13579', '134679']
+const zeichneWürfel = augen => {
+  const punkte = [...augenpositionen[augen]].map(
+    pos => `<circle cx="${6 + ((pos - 1) % 3) * 6}" cy="${6 * Math.ceil(pos / 3)}" r="2.6"/>`,
+  )
+  return `<svg viewBox="0 0 24 24"${augen ? '' : ' class="beliebig"'}><rect x="1" y="1" width="22" height="22" rx="5"/>${punkte.join('')}</svg>`
+}
+const KNIFFEL = 11
+const erstelleStempel = () => {
+  const stempel = document.createElement('span')
+  stempel.className = 'stempel'
+  stempel.textContent = '+35'
+  return stempel
+}
+$('auftritt').querySelector('.wurf').innerHTML = würfelbilder[KNIFFEL].map(zeichneWürfel).join('')
+const strich = '<svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M10 37C31 33 62 22 91 11"/></svg>'
+
 const öffneAuswahl = (spieler, i) => {
   const [name, werte, hinweis] = kategorien[i]
   $('title').textContent = name + ' · ' + spieler.name
   $('hint').textContent = hinweis
   const select = v => {
     const index = spielerListe.indexOf(spieler)
+    const lief = amZug >= 0
+    const hatteBonus = berechneSummen(spieler.punkte).bonus
+    const kniffel = i === KNIFFEL && v && spieler.punkte[i] !== v && matchMedia('(prefers-reduced-motion:no-preference)').matches
     if (spieler.punkte[i] == null) amZug = index + 1
     if (v == null) amZug = index
     spieler.punkte[i] = v
     $('picker').close()
     render()
+    if (v != null) $('feld-' + i + '-' + index).classList.add('frisch')
+    if (!hatteBonus) $('bonus-' + index)?.classList.add('gestempelt')
+    if (kniffel) {
+      $('auftritt').style.setProperty('--farbe', spieler.farbe)
+      $('auftritt').hidden = false
+      setTimeout(() => ($('auftritt').hidden = true), 2200)
+    }
+    if (lief && amZug < 0) setTimeout(öffneFinale, kniffel ? 2300 : 600)
   }
   $('options').replaceChildren(
     ...[0, ...werte].map(v => {
@@ -72,6 +114,53 @@ const nachfragen = (frage, folge, aktion, ausführen) => {
   dialog.showModal()
 }
 
+const siegertext = liste => {
+  const sieger = liste.filter(eintrag => eintrag.rang === 1).map(eintrag => eintrag.spieler.name)
+  if (liste.length === 1) return sieger[0] + ' hat’s geschafft!'
+  return sieger.join(' & ') + (sieger.length > 1 ? ' gewinnen!' : ' gewinnt!')
+}
+const wurfbild = (i, punkte) =>
+  i < 6 ? Array.from({ length: 5 }, (_, k) => (k < punkte / (i + 1) ? i + 1 : 0)) : würfelbilder[i]
+const öffneFinale = () => {
+  if (amZug >= 0 || document.querySelector('dialog[open]')) return
+  const liste = rangliste(spielerListe)
+  const element = (tag, klasse, text = '') => {
+    const el = document.createElement(tag)
+    el.className = klasse
+    el.textContent = text
+    return el
+  }
+  $('sieger').textContent = siegertext(liste)
+  $('sieger').style.setProperty('--farbe', liste[0].spieler.farbe)
+  $('finale').style.setProperty('--anzahl', liste.length)
+  $('rangliste').replaceChildren(
+    ...liste.map(({ spieler, rang, gesamt, bonus, besterWurf }, k) => {
+      const zeile = element('li', rang === 1 ? 'tinte erster' : 'tinte')
+      zeile.style.setProperty('--farbe', spieler.farbe)
+      zeile.style.setProperty('--von-hinten', liste.length - 1 - k)
+      const person = element('div', 'person')
+      person.append(element('strong', '', spieler.name))
+      if (bonus) person.append(erstelleStempel())
+      if (besterWurf >= 0) {
+        const punkte = spieler.punkte[besterWurf]
+        const bild = element('span', 'wurf')
+        bild.setAttribute('aria-hidden', 'true')
+        bild.innerHTML = wurfbild(besterWurf, punkte).map(zeichneWürfel).join('')
+        person.append(element('small', '', 'Bester Wurf: ' + kategorien[besterWurf][0] + ' · ' + punkte), bild)
+      }
+      zeile.append(element('span', 'rang', rang + '.'), person, element('b', '', gesamt))
+      return zeile
+    }),
+  )
+  $('finale').showModal()
+}
+$('siegerblatt').onclick = öffneFinale
+$('finaleschließen').onclick = () => $('finale').close()
+$('nochmal').onclick = () => {
+  $('finale').close()
+  $('reset').click()
+}
+
 const umsortieren = (von, nach) => {
   if (von === nach) return
   const aktiv = spielerListe[amZug]
@@ -82,12 +171,25 @@ const umsortieren = (von, nach) => {
 
 const spaltenmenü = (spieler, j, tabelle) => {
   const dialog = $('spalte')
-  $('spaltenname').textContent = spieler.name
+  const input = $('name')
+  input.value = spieler.name
+  input.oninput = () => {
+    spieler.name = input.value.trim() || freierName(spielerListe.filter(s => s !== spieler).map(s => s.name))
+    save()
+  }
+  input.onkeydown = e => {
+    if (e.key === 'Enter') dialog.close()
+  }
   const verschieben = ziel => {
     dialog.close()
     umsortieren(j, ziel)
     tabelle.rows[0].cells[ziel + 1].querySelector('button').focus()
   }
+  const { einstieg } = spieler
+  $('einstieg').textContent = einstieg
+    ? 'Ab Runde ' + (einstieg + 1) + ' dabei. ' + (einstieg === 1 ? 'Das verpasste Feld wird' : 'Die ' + einstieg + ' verpassten Felder werden') + ' am Ende nachgeholt.'
+    : ''
+  $('entfernen').disabled = spielerListe.length === 1
   $('links').disabled = j === 0
   $('rechts').disabled = j === spielerListe.length - 1
   $('links').onclick = () => verschieben(j - 1)
@@ -107,14 +209,16 @@ const spaltenmenü = (spieler, j, tabelle) => {
   dialog.showModal()
 }
 $('fertig').onclick = () => $('spalte').close()
+$('spalte').onclose = () => render()
 
-const spaltengriff = (cell, spieler, j) => {
+const spaltenkopf = (cell, spieler, j) => {
   const tabelle = cell.closest('table')
-  const griff = button('', () => spaltenmenü(spieler, j, tabelle))
-  griff.title = 'Zum Verschieben ziehen oder für Optionen antippen'
-  griff.setAttribute('aria-label', 'Spalte ' + (j + 1) + ' verschieben oder entfernen')
+  const griff = button(spieler.name, () => spaltenmenü(spieler, j, tabelle))
+  griff.id = tabelle.id + '-name-' + j
+  griff.title = spieler.name + ' – antippen zum Bearbeiten, ziehen zum Verschieben'
+  griff.setAttribute('aria-label', spieler.name + ' bearbeiten')
   griff.setAttribute('aria-haspopup', 'dialog')
-  griff.className = 'griff'
+  griff.className = 'name'
   griff.draggable = true
   griff.ondragstart = event => {
     event.dataTransfer.effectAllowed = 'move'
@@ -147,11 +251,12 @@ const spaltengriff = (cell, spieler, j) => {
 const render = () => {
   document.querySelector('main').style.setProperty('--spieler', spielerListe.length)
   let board = $('board')
+  const fokus = document.activeElement?.id
   const summen = spielerListe.map(spieler => berechneSummen(spieler.punkte))
   board.replaceChildren()
-  const darfEintragen = rundenstand(summen)
+  const darfEintragen = rundenstand(summen, spielerListe.map(spieler => spieler.einstieg))
   amZug = nächsterZug(darfEintragen, Math.max(0, amZug))
-  document.querySelector('main').style.setProperty('--zug', spielerListe[amZug]?.farbe || '#183d37')
+  document.querySelector('main').style.setProperty('--zug', spielerListe[amZug]?.farbe || 'var(--akzent)')
   save()
   const row = (label, style, fill) => {
     const tr = board.insertRow()
@@ -162,6 +267,7 @@ const render = () => {
     spielerListe.forEach((spieler, j) => {
       const cell = tr.insertCell()
       if (j === amZug) cell.classList.add('am-zug')
+      cell.style.setProperty('--farbe', spieler.farbe)
       fill(cell, spieler, j)
     })
   }
@@ -169,35 +275,21 @@ const render = () => {
     row(label, 'sum', (cell, spieler, j) => (cell.textContent = summen[j][prop]))
   }
   const names = label => {
-    row(label, 'names', (cell, spieler, j) => {
-      const input = document.createElement('input')
-      input.value = spieler.name
-      input.maxLength = 24
-      input.setAttribute('aria-label', 'Name ' + (j + 1))
-      input.oninput = () => {
-        spieler.name = input.value.trim() || 'Spieler ' + (j + 1)
-        save()
-      }
-      input.onkeydown = e => {
-        if (e.key === 'Enter') input.blur()
-      }
-      input.onblur = () => {
-        input.value = spieler.name
-        document
-          .querySelectorAll('.names input')
-          .forEach((el, k) => (el.value = spielerListe[k % spielerListe.length].name))
-        updateStatus()
-      }
-      cell.style.setProperty('--color', spieler.farbe)
-      cell.append(input)
-      if (spielerListe.length > 1) spaltengriff(cell, spieler, j)
-    })
+    row(label, 'names', spaltenkopf)
   }
   names('Augen')
   kategorien.forEach(([name], i) => {
     row(name, 'score', (cell, spieler, j) => {
       const v = spieler.punkte[i]
-      const b = button(v === 0 ? '×' : v ?? '–', () => öffneAuswahl(spieler, i))
+      const b = button(v == null ? '–' : '', () => öffneAuswahl(spieler, i))
+      if (v === 0) b.innerHTML = strich
+      else if (v != null) {
+        const zahl = document.createElement('span')
+        zahl.textContent = v
+        b.append(zahl)
+      }
+      b.id = 'feld-' + i + '-' + j
+      b.style.setProperty('--neigung', ((i * 5 + j * 3) % 7) - 3 + 'deg')
       b.setAttribute('aria-label', spieler.name + ', ' + name + ', ' + (v === 0 ? 'gestrichen' : v ?? 'leer'))
       b.className = v == null ? 'empty' : v === 0 ? 'strike' : ''
       b.disabled = v == null && !darfEintragen[j]
@@ -205,19 +297,11 @@ const render = () => {
       cell.append(b)
     })
     const th = board.rows[board.rows.length - 1].cells[0]
-    const icon = document.createElement('span')
-    icon.className = 'icon'
-    if (i < 6) {
-      for (const pos of ['5', '19', '159', '1379', '13579', '134679'][i]) {
-        const dot = document.createElement('i')
-        dot.style.gridArea = Math.ceil(pos / 3) + ' / ' + (((pos - 1) % 3) + 1)
-        icon.append(dot)
-      }
-    } else {
-      icon.classList.add('combo')
-      icon.textContent = ['3×', '4×', '3+2', '↗4', '↗5', '★', '?'][i - 6]
-    }
-    th.prepend(icon)
+    const bild = document.createElement('span')
+    bild.className = 'wurf'
+    bild.setAttribute('aria-hidden', 'true')
+    bild.innerHTML = würfelbilder[i].map(zeichneWürfel).join('')
+    th.append(bild)
     if (i >= 8 && i <= 11) {
       const punktwert = document.createElement('small')
       punktwert.textContent = kategorien[i][1][0]
@@ -226,7 +310,12 @@ const render = () => {
     if (i === 5) {
       zwischensumme('Summe oben', 'oben')
       row('Bonus ab 63', 'sum', (cell, spieler, j) => {
-        cell.textContent = summen[j].bonus ? '+35' : '–'
+        if (summen[j].bonus) {
+          const stempel = erstelleStempel()
+          stempel.id = 'bonus-' + j
+          return cell.append(stempel)
+        }
+        cell.textContent = '–'
         const meter = document.createElement('progress')
         meter.max = 63
         meter.value = summen[j].oben
@@ -246,45 +335,46 @@ const render = () => {
     cell.append(label, summen[j].gesamt)
   })
   updateStatus()
+  if (fokus) $(fokus)?.focus({ preventScroll: true })
 }
 const updateStatus = () => {
   const summen = spielerListe.map(spieler => berechneSummen(spieler.punkte))
-  document
-    .querySelectorAll('.total span')
-    .forEach((el, j) => (el.textContent = spielerListe[j].name))
   const fortschritt = $('progress')
   fortschritt.max = kategorien.length * spielerListe.length
   fortschritt.value = summen.reduce((anzahl, stand) => anzahl + stand.ausgefüllt, 0)
   const status = $('status')
-  if (fortschritt.value === fortschritt.max) {
-    const höchstpunktzahl = Math.max(...summen.map(stand => stand.gesamt))
-    const sieger = spielerListe.filter((_, j) => summen[j].gesamt === höchstpunktzahl)
-    status.textContent =
-      'Platz 1 · ' +
-      sieger.map(spieler => spieler.name).join(' & ') +
-      ' · ' +
-      höchstpunktzahl +
-      ' Punkte'
+  $('siegerblatt').hidden = amZug >= 0
+  if (amZug < 0) {
+    status.textContent = siegertext(rangliste(spielerListe))
     $('runde').textContent = 'Spielende'
   } else {
-    const runde = summen[amZug].ausgefüllt + 1
+    const runde = summen[amZug].ausgefüllt + spielerListe[amZug].einstieg + 1
     status.textContent = spielerListe[amZug].name + ' ist am Zug'
-    $('runde').textContent = 'Runde ' + runde + ' / ' + kategorien.length
+    $('runde').textContent = runde > kategorien.length ? 'Nachholen' : 'Runde ' + runde + ' / ' + kategorien.length
   }
+}
+// Gleich breite Tabellen scrollen gemeinsam, damit die Spalten übereinander bleiben.
+const sheets = [...document.querySelectorAll('.sheet')]
+for (const sheet of sheets) sheet.onscroll = () => {
+  for (const andere of sheets) if (andere.scrollWidth === sheet.scrollWidth) andere.scrollLeft = sheet.scrollLeft
 }
 $('add').onclick = () => {
   const frei = colors.find(farbe => !spielerListe.some(spieler => spieler.farbe === farbe))
   const farbe = frei ?? colors[spielerListe.length % colors.length]
-  spielerListe.push(erstelleSpieler('Spieler ' + (spielerListe.length + 1), farbe))
+  const runden = gespielteRunden(
+    spielerListe.map(spieler => berechneSummen(spieler.punkte)),
+    spielerListe.map(spieler => spieler.einstieg),
+  )
+  const einstieg = runden < kategorien.length ? runden : 0
+  spielerListe.push(erstelleSpieler(freierName(spielerListe.map(spieler => spieler.name)), farbe, einstieg))
   render()
-  const input = document.querySelector('.names td:last-child input')
   document.querySelectorAll('.sheet').forEach(el => (el.scrollLeft = el.scrollWidth))
-  input.focus()
-  input.select()
+  $('board').querySelector('.names td:last-child button').click()
+  $('name').select()
 }
 $('reset').onclick = () => {
   nachfragen(
-    'Neue Runde starten?',
+    'Neues Spiel starten?',
     'Alle Punkte werden gelöscht. Die Namen bleiben erhalten.',
     'Neu starten',
     () => {
@@ -294,4 +384,4 @@ $('reset').onclick = () => {
   )
 }
 render()
-
+if (ladehinweis) $('save').textContent = ladehinweis

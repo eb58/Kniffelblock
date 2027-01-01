@@ -26,9 +26,34 @@ const berechneSummen = punkte => {
     ausgefüllt: punkte.filter(v => v != null).length,
   }
 }
-const rundenstand = summen => {
-  const minimum = Math.min(...summen.map(s => s.ausgefüllt))
-  return summen.map(s => s.ausgefüllt === minimum && minimum < kategorien.length)
+// Bei Gleichstand teilen sich alle den besseren Rang, danach wird übersprungen (1, 1, 3).
+const rangliste = spielerListe => {
+  const liste = spielerListe.map(spieler => {
+    const höchster = Math.max(...spieler.punkte)
+    return {
+      spieler,
+      ...berechneSummen(spieler.punkte),
+      besterWurf: höchster > 0 ? spieler.punkte.indexOf(höchster) : -1,
+    }
+  })
+  return liste
+    .map(eintrag => ({ ...eintrag, rang: 1 + liste.filter(e => e.gesamt > eintrag.gesamt).length }))
+    .sort((a, b) => a.rang - b.rang)
+}
+// einstiege: Anzahl der Runden, die jemand beim späteren Dazukommen verpasst hat.
+// Liefert die Zahl der abgeschlossenen Runden. Wer fertig ist, hält niemanden mehr auf.
+const gespielteRunden = (summen, einstiege = []) => {
+  const offen = summen.map((s, j) => (s.ausgefüllt < kategorien.length ? s.ausgefüllt + (einstiege[j] ?? 0) : Infinity))
+  return Math.min(...offen)
+}
+const rundenstand = (summen, einstiege = []) => {
+  const runden = gespielteRunden(summen, einstiege)
+  return summen.map((s, j) => s.ausgefüllt < kategorien.length && s.ausgefüllt + (einstiege[j] ?? 0) === runden)
+}
+const freierName = namen => {
+  let nummer = namen.length + 1
+  while (namen.includes('Spieler ' + nummer)) nummer++
+  return 'Spieler ' + nummer
 }
 
 const nächsterZug = (offen, start = 0) => {
@@ -46,4 +71,25 @@ const verschiebeSpalte = (liste, von, nach) => {
   return neu
 }
 
-if (typeof module !== 'undefined') module.exports = { kategorien, berechneSummen, rundenstand, nächsterZug, verschiebeSpalte }
+// Liefert null, wenn der gespeicherte Text kein vollständiger Spielstand ist.
+const leseSpielstand = text => {
+  const gültig = (v, i) => v === null || v === 0 || kategorien[i][1].includes(v)
+  try {
+    const daten = JSON.parse(text)
+    if (!Array.isArray(daten) || !daten.length) return null
+    const spieler = daten.map(({ name, scores, farbe, einstieg }) => {
+      if (typeof name !== 'string' || scores.length !== kategorien.length || !scores.every(gültig)) throw new Error()
+      return {
+        name,
+        punkte: scores,
+        farbe: /^#[0-9a-f]{6}$/i.test(farbe) ? farbe : undefined,
+        einstieg: Number.isInteger(einstieg) && einstieg > 0 ? einstieg : 0,
+      }
+    })
+    return { spieler, amZug: Math.max(0, daten.findIndex(d => d.amZug)) }
+  } catch {
+    return null
+  }
+}
+
+if (typeof module !== 'undefined') module.exports = { kategorien, berechneSummen, rangliste, gespielteRunden, rundenstand, freierName, nächsterZug, verschiebeSpalte, leseSpielstand }
