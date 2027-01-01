@@ -7,11 +7,11 @@ Ein digitaler Punkteblock für den Spieltisch. Ihr würfelt mit fünf echten Wü
 1. Das Repository über **Code → Download ZIP** herunterladen und entpacken.
 2. [index.html](index.html) aus dem entpackten Ordner im Browser öffnen. Die App läuft offline, ohne Installation oder Server.
 3. Die Namen direkt im Tabellenkopf ändern. Mit **＋ Spieler** fügt ihr Personen hinzu, mit **×** neben dem Namen entfernt ihr sie samt ihren Einträgen.
-4. Nach dem Würfeln in der eigenen Spalte die gewünschte Kategorie wählen und die Punkte antippen. Mit **0** streicht ihr das Feld.
+4. Nach dem Würfeln in der eigenen Spalte die gewünschte Kategorie wählen und die Punkte antippen. Wählt **Streichen**, wenn ihr für das Feld keine Punkte eintragen wollt.
 
 ## So funktioniert die Rundensperre
 
-Pro Runde trägt jede Person genau einmal ein. Die Reihenfolge bestimmt ihr selbst. Sobald Maya eingetragen hat, sind ihre freien Felder schraffiert und gesperrt. Haben auch Erich und Mira eingetragen, beginnt die nächste Runde.
+Pro Runde trägt jede Person genau einmal ein. Der kleine Würfel markiert in beiden Tabellen, wer als Nächstes dran ist. Ihr könnt auch außer der Reihe eintragen. Sobald Maya eingetragen hat, sind ihre freien Felder schraffiert und gesperrt. Haben auch Erich und Mira eingetragen, beginnt die nächste Runde.
 
 **Korrigieren** geht jederzeit. Wählt ein belegtes Feld und ändert den Wert oder wählt **Eintrag löschen**. Ein gelöschtes Feld ist wieder offen. Ein gestrichenes Feld zählt als Spielzug.
 

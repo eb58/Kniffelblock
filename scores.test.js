@@ -29,3 +29,12 @@ test('Solo und Spielende', () => {
   assert.deepEqual(freigabe([0]), [true])
   assert.deepEqual(freigabe(Array(kategorien.length).fill(0)), [false])
 })
+
+const { nächsterZug } = require('./scores')
+test('Zugfolge überspringt belegte Spalten und läuft im Kreis', () => {
+  assert.equal(nächsterZug([false, true, true, true], 1), 1)
+  assert.equal(nächsterZug([false, true, false, false], 3), 1)
+  assert.equal(nächsterZug([true, true, true, true], 4), 0)
+  assert.equal(nächsterZug([true], 1), 0)
+  assert.equal(nächsterZug([false, false]), -1)
+})

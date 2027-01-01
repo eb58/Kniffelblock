@@ -3,16 +3,22 @@ const erstelleSpieler = name => ({ name, punkte: Array(kategorien.length).fill(n
 const colors = ['#ed5939', '#29877b', '#e6a233', '#8672b5', '#4886bf']
 const key = 'kniffelblock.v1'
 let spielerListe = [erstelleSpieler('Spieler 1'), erstelleSpieler('Spieler 2')]
+let amZug = 0
 // Das Speicherformat v1 verwendet weiterhin den Schlüssel „scores“.
 try {
   const daten = JSON.parse(localStorage.getItem(key))
-  if (daten?.length) spielerListe = daten.map(({ name, scores }) => ({ name, punkte: scores }))
+  if (daten?.length) {
+    spielerListe = daten.map(({ name, scores }) => ({ name, punkte: scores }))
+    amZug = Math.max(0, daten.findIndex(spieler => spieler.amZug))
+  }
 } catch {}
 const save = () => {
   try {
     localStorage.setItem(
       key,
-      JSON.stringify(spielerListe.map(({ name, punkte }) => ({ name, scores: punkte }))),
+      JSON.stringify(
+        spielerListe.map(({ name, punkte }, j) => ({ name, scores: punkte, amZug: j === amZug })),
+      ),
     )
     $('save').textContent = '✓ Lokal gespeichert'
   } catch {
@@ -30,13 +36,16 @@ const öffneAuswahl = (spieler, i) => {
   $('title').textContent = name + ' · ' + spieler.name
   $('hint').textContent = hinweis
   const select = v => {
+    const index = spielerListe.indexOf(spieler)
+    if (spieler.punkte[i] == null) amZug = index + 1
+    if (v == null) amZug = index
     spieler.punkte[i] = v
     $('picker').close()
     render()
   }
   $('options').replaceChildren(
     ...[0, ...werte].map(v => {
-      const b = button(v, () => select(v))
+      const b = button(v === 0 ? 'Streichen' : v, () => select(v))
       if (spieler.punkte[i] === v) b.className = 'selected'
       return b
     }),
@@ -61,18 +70,25 @@ const nachfragen = (frage, folge, aktion, ausführen) => {
 }
 
 const render = () => {
-  save()
+  document.querySelector('main').style.setProperty('--spieler', spielerListe.length)
   let board = $('board')
   const summen = spielerListe.map(spieler => berechneSummen(spieler.punkte))
   board.replaceChildren()
   const darfEintragen = rundenstand(summen)
+  amZug = nächsterZug(darfEintragen, Math.max(0, amZug))
+  document.querySelector('main').style.setProperty('--zug', colors[amZug % colors.length] || '#183d37')
+  save()
   const row = (label, style, fill) => {
     const tr = board.insertRow()
     tr.className = style
     const th = document.createElement('th')
     th.textContent = label
     tr.append(th)
-    spielerListe.forEach((spieler, j) => fill(tr.insertCell(), spieler, j))
+    spielerListe.forEach((spieler, j) => {
+      const cell = tr.insertCell()
+      if (j === amZug) cell.classList.add('am-zug')
+      fill(cell, spieler, j)
+    })
   }
   const zwischensumme = (label, prop) => {
     row(label, 'sum', (cell, spieler, j) => (cell.textContent = summen[j][prop]))
@@ -105,7 +121,10 @@ const render = () => {
             spieler.name + ' entfernen?',
             'Alle Einträge von ' + spieler.name + ' gehen verloren. Die anderen spielen weiter.',
             'Entfernen',
-            () => spielerListe.splice(j, 1),
+            () => {
+              if (j < amZug) amZug--
+              spielerListe.splice(j, 1)
+            },
           )
         })
         remove.setAttribute('aria-label', spieler.name + ' entfernen')
@@ -118,7 +137,7 @@ const render = () => {
     row(name, 'score', (cell, spieler, j) => {
       const v = spieler.punkte[i]
       const b = button(v === 0 ? '×' : v ?? '–', () => öffneAuswahl(spieler, i))
-      b.setAttribute('aria-label', spieler.name + ', ' + name + ', ' + (v ?? 'leer'))
+      b.setAttribute('aria-label', spieler.name + ', ' + name + ', ' + (v === 0 ? 'gestrichen' : v ?? 'leer'))
       b.className = v == null ? 'empty' : v === 0 ? 'strike' : ''
       b.disabled = v == null && !darfEintragen[j]
       if (b.disabled) b.title = 'Schon eingetragen – erst sind die anderen dran.'
@@ -172,7 +191,6 @@ const updateStatus = () => {
   document
     .querySelectorAll('.total span')
     .forEach((el, j) => (el.textContent = spielerListe[j].name))
-  const offen = rundenstand(summen)
   const fortschritt = $('progress')
   fortschritt.max = kategorien.length * spielerListe.length
   fortschritt.value = summen.reduce((anzahl, stand) => anzahl + stand.ausgefüllt, 0)
@@ -186,11 +204,11 @@ const updateStatus = () => {
       ' · ' +
       höchstpunktzahl +
       ' Punkte'
-  } else if (offen.includes(false)) {
-    const amZug = spielerListe.filter((_, j) => offen[j])
-    status.textContent = 'Noch dran · ' + amZug.map(spieler => spieler.name).join(', ')
+    $('runde').textContent = 'Spielende'
   } else {
-    status.textContent = fortschritt.value + ' von ' + fortschritt.max + ' Feldern'
+    const runde = summen[amZug].ausgefüllt + 1
+    status.textContent = spielerListe[amZug].name + ' ist am Zug'
+    $('runde').textContent = 'Runde ' + runde + ' / ' + kategorien.length
   }
 }
 $('add').onclick = () => {
@@ -207,6 +225,7 @@ $('reset').onclick = () => {
     'Alle Punkte werden gelöscht. Die Namen bleiben erhalten.',
     'Neu starten',
     () => {
+      amZug = 0
       spielerListe = spielerListe.map(spieler => erstelleSpieler(spieler.name))
     },
   )

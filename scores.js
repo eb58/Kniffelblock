@@ -30,4 +30,13 @@ const rundenstand = summen => {
   const minimum = Math.min(...summen.map(s => s.ausgefüllt))
   return summen.map(s => s.ausgefüllt === minimum && minimum < kategorien.length)
 }
-if (typeof module !== 'undefined') module.exports = { kategorien, berechneSummen, rundenstand }
+
+const nächsterZug = (offen, start = 0) => {
+  for (let schritt = 0; schritt < offen.length; schritt++) {
+    const index = (start + schritt) % offen.length
+    if (offen[index]) return index
+  }
+  return -1
+}
+
+if (typeof module !== 'undefined') module.exports = { kategorien, berechneSummen, rundenstand, nächsterZug }

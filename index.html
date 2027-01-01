@@ -20,11 +20,11 @@
 <h1>Kniffelblock</h1></div>
 <nav><button id="add">＋ Spieler</button><button id="reset">↻ &nbsp;Neue Runde</button></nav>
 </header>
-<div class="bar"><strong id="status" aria-live="polite"></strong><progress id="progress"></progress></div>
+<div class="bar"><strong id="status" aria-live="polite"></strong><progress id="progress" aria-label="Spielfortschritt"></progress><span id="runde"></span></div>
 <div class="sheet"><table id="board" aria-label="Augen"></table></div>
 <div class="sheet"><table id="lower" aria-label="Kombinationen"></table></div>
 <div class="sheet results"><table id="result" aria-label="Gesamtpunkte"></table></div>
-<footer><span>Feld wählen zum Eintragen · 0 zum Streichen</span><small id="save"></small></footer>
+<footer><span>Feld wählen, dann Punkte eintragen oder streichen</span><small id="save"></small></footer>
 </main>
 <dialog id="picker"><h2 id="title"></h2><p id="hint"></p><div id="options"></div><footer><button id="clear">Eintrag löschen</button><button id="close">Abbrechen</button></footer></dialog>
 <dialog id="entscheidung" aria-labelledby="frage" aria-describedby="folge">
