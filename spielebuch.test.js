@@ -1,6 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { leseBuch, trageSpielEin, streicheSpiel, werteBuchAus, neueRekorde } = require('./spielebuch')
+const { leseBuch, trageSpielEin, streicheSpiel, werteBuchAus, neueRekorde, erstelleSicherung, leseSicherung, ergänzeBuch } = require('./spielebuch')
 
 const spiel = (id, ergebnisse, kniffel = []) => ({
   id,
@@ -51,4 +51,15 @@ test('Buch lesen und unlesbare Einträge melden', () => {
   for (const text of ['{kaputt', '{}', 'null']) assert.deepEqual(leseBuch(text), { buch: [], vollständig: false })
   const falsch = [null, {}, { ...buch[0], datum: 'x' }, { ...buch[0], spieler: [] }, { ...buch[0], spieler: [{ name: 'Jo', gesamt: '3' }] }]
   assert.deepEqual(leseBuch(JSON.stringify([...falsch, buch[0]])), { buch: [buch[0]], vollständig: false })
+})
+test('Sicherung lesen und fremde Dateien ablehnen', () => {
+  assert.deepEqual(leseSicherung(erstelleSicherung(buch)), buch)
+  assert.deepEqual(leseSicherung(erstelleSicherung([])), [])
+  for (const text of ['', 'null', '{}', '[]', JSON.stringify({ spiele: buch }), erstelleSicherung([...buch, {}])]) assert.equal(leseSicherung(text), null)
+})
+test('Sicherung ergänzt das Buch nach Datum, ohne Spiele zu verdoppeln oder zu ändern', () => {
+  const geändert = { ...spiel('2', { Mira: 1 }) }
+  assert.deepEqual(ergänzeBuch([buch[1], buch[3]], [buch[0], geändert, buch[2]]), buch)
+  assert.deepEqual(ergänzeBuch([], buch), buch)
+  assert.deepEqual(ergänzeBuch(buch, []), buch)
 })

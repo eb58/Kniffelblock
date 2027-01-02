@@ -6,7 +6,9 @@ Ein digitaler Punkteblock für den Spieltisch. Ihr würfelt mit fünf echten Wü
 
 **[Kniffelblock im Browser öffnen](https://eb58.github.io/kniffelblock/)**
 
-Für das Spielen ohne Internet das Repository über **Code → Download ZIP** herunterladen, entpacken und [index.html](index.html) im Browser öffnen. Eine Installation oder ein Server ist nicht nötig.
+Am besten legt ihr den Block auf den Startbildschirm. Auf dem iPhone in Safari über **Teilen → Zum Home-Bildschirm**, auf Android in Chrome über das Menü **⋮ → Zum Startbildschirm hinzufügen**. Er öffnet sich dann wie eine App, startet auch ohne Internet, und eure Daten sind besser vor dem Aufräumen durch den Browser geschützt.
+
+Wer lieber eine Kopie auf dem Rechner hat, kann das Repository über **Code → Download ZIP** herunterladen, entpacken und [index.html](index.html) im Browser öffnen. Eine Installation oder ein Server ist nicht nötig.
 
 1. Einen Namen im Tabellenkopf antippen, um ihn zu ändern oder die Person zu verschieben oder zu entfernen. Mit **＋ Spieler** fügt ihr Personen hinzu.
 2. Nach dem Würfeln in der eigenen Spalte die gewünschte Kategorie wählen und die Punkte antippen. Bei festen Punktzahlen wie beim Full House genügt der grüne Haken. Wählt **Streichen**, wenn ihr für das Feld keine Punkte eintragen wollt. Nur die Chance lässt sich nicht streichen, denn sie bringt immer Punkte.
@@ -51,7 +53,9 @@ Jedes fertige Spiel kommt von selbst ins Spielebuch. Ihr öffnet es über das Bu
 - Spiele allein zählen nicht als Sieg, aber für die anderen Rekorde. Bei Gleichstand bekommen alle Ersten einen Sieg.
 - Mit **×** löscht ihr ein einzelnes Spiel, zum Beispiel eine Testrunde.
 
-Das Spielebuch liegt wie der Spielstand nur im aktuellen Browser auf diesem Gerät und geht mit den Browserdaten verloren.
+Das Spielebuch liegt wie der Spielstand nur im aktuellen Browser auf diesem Gerät und geht mit den Browserdaten verloren. Safari löscht die Daten von Webseiten nach etwa sieben Tagen Nutzung ohne Besuch, wenn sie nicht auf dem Home-Bildschirm liegen.
+
+**Sichern** legt das Buch als Datei ab, **Laden** ergänzt es daraus. Spiele, die schon im Buch stehen, bleiben unverändert. So zieht das Buch auch auf ein neues Gerät um. Auf dem iPhone hat der Block auf dem Home-Bildschirm einen eigenen Speicher. Sichert ein vorhandenes Buch also in Safari und ladet es danach dort.
 
 ## Anzeige
 
@@ -65,15 +69,15 @@ Solange der Block im Vordergrund geöffnet ist, bleibt das Display an. Das brauc
 
 Der Block speichert nach jeder Änderung automatisch im aktuellen Browser auf diesem Gerät. Öffnet den Block zum Weiterspielen im selben Browserprofil über denselben Link oder dieselbe Datei. Die Online-Fassung und die heruntergeladene Datei haben getrennte Spielstände. Beim Löschen der Browserdaten kann der Spielstand verloren gehen. Ist ein Spielstand beschädigt, beginnt ein neues Spiel und die unlesbaren Daten bleiben im Browserspeicher unter `kniffelblock.v1.defekt` erhalten.
 
-**Neues Spiel** setzt nach Bestätigung alle Punkte zurück und behält die Namen und das Spielebuch bei.
+**Neues Spiel** setzt nach Bestätigung alle Punkte zurück und behält die Namen und das Spielebuch bei. Auf dem Siegerblatt geht es ohne Nachfrage weiter, weil das Spiel dann schon im Spielebuch steht.
 
 ## Entwicklung
 
-Die Oberfläche besteht aus [index.html](index.html), [style.css](style.css) und [app.js](app.js). Die Berechnung der Punkte und die Rundensperre liegen in [scores.js](scores.js) und lassen sich unabhängig vom Browser testen. Das gilt auch für die Auswertung des Spielebuchs in [spielebuch.js](spielebuch.js). [farbschema.js](farbschema.js) wählt das Farbschema, bevor die Seite gezeichnet wird.
+Die Oberfläche besteht aus [index.html](index.html), [style.css](style.css) und [app.js](app.js). Die Berechnung der Punkte und die Rundensperre liegen in [scores.js](scores.js) und lassen sich unabhängig vom Browser testen. Das gilt auch für die Auswertung des Spielebuchs in [spielebuch.js](spielebuch.js). [farbschema.js](farbschema.js) wählt das Farbschema, bevor die Seite gezeichnet wird. [sw.js](sw.js) hält alle Dateien für den Start ohne Netz bereit, mit Netz wird immer die aktuelle Fassung geladen. [manifest.webmanifest](manifest.webmanifest) und [icons](icons) beschreiben die App auf dem Startbildschirm.
 
 Die Handschrift ist [Caveat](https://github.com/googlefonts/caveat) und liegt unter [fonts](fonts) lokal bei ([Lizenz](fonts/OFL.txt)).
 
-Die Tests laufen mit Node.js ab Version 22 und brauchen keine weiteren Pakete. [scores.test.js](scores.test.js) prüft die Spielregeln, [spielebuch.test.js](spielebuch.test.js) das Spielebuch, [app.test.js](app.test.js) spielt die wichtigsten Abläufe im installierten Chrome oder Edge durch. Liegt der Browser an einem ungewöhnlichen Ort, gebt den Pfad in der Umgebungsvariable `CHROME_PATH` an. Ohne Browser werden diese Abläufe übersprungen. Führt im Projektordner diesen Befehl aus.
+Die Tests laufen mit Node.js ab Version 22 und brauchen keine weiteren Pakete. [scores.test.js](scores.test.js) prüft die Spielregeln, [spielebuch.test.js](spielebuch.test.js) das Spielebuch, [sw.test.js](sw.test.js) die Dateiliste für den Start ohne Netz, [app.test.js](app.test.js) spielt die wichtigsten Abläufe im installierten Chrome oder Edge durch. Liegt der Browser an einem ungewöhnlichen Ort, gebt den Pfad in der Umgebungsvariable `CHROME_PATH` an. Ohne Browser werden diese Abläufe übersprungen. Führt im Projektordner diesen Befehl aus.
 
 ```sh
 node --test

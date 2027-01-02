@@ -11,6 +11,8 @@ try {
 const zeigeFarbschema = () => {
   const schema = farbwahl ?? geräteschema()
   document.documentElement.dataset.farbschema = schema
+  const grund = getComputedStyle(document.documentElement).getPropertyValue('--grund').trim()
+  document.querySelector('meta[name=theme-color]').content = grund
   const schalter = document.getElementById('farbschema')
   if (!schalter) return
   const label = schema === 'dark' ? 'Helles Farbschema einschalten' : 'Dunkles Farbschema einschalten'

@@ -2,7 +2,8 @@
 const { test, before, after, beforeEach } = require('node:test')
 const assert = require('node:assert/strict')
 const { spawn } = require('node:child_process')
-const { existsSync, mkdtempSync, rmSync } = require('node:fs')
+const { existsSync, mkdtempSync, readFileSync, rmSync } = require('node:fs')
+const http = require('node:http')
 const { tmpdir } = require('node:os')
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
@@ -51,9 +52,9 @@ const inSeite = async (fn, ...args) => {
   if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text)
   return result.value
 }
-const ladeSeite = async () => {
+const ladeSeite = async (url = seite) => {
   const fertig = new Promise(resolve => (geladen = resolve))
-  await send('Page.navigate', { url: seite })
+  await send('Page.navigate', { url })
   await fertig
 }
 const ladeSpielstand = async spieler => {
@@ -197,7 +198,7 @@ browsertest('Nach dem letzten Eintrag öffnet sich das Siegerblatt, danach begin
   await prüfe({ status: 'Erich gewinnt!', runde: 'Spielende', gesamt: [20, 25] })
   while (!(await istOffen('finale'))) await new Promise(resolve => setTimeout(resolve, 50))
   await klick('nochmal')
-  await klick('ausführen')
+  assert.equal(await istOffen('entscheidung'), false)
   await prüfe({ namen: ['Maya', 'Erich'], status: 'Maya ist am Zug', gesamt: [0, 0], frei: [13, 0] })
 })
 
@@ -237,7 +238,7 @@ browsertest('Fertige Spiele stehen im Spielebuch, samt Korrektur, Rekord und Lö
   await klick('siegerblatt')
   assert.equal(await inSeite(() => document.querySelectorAll('.rekord').length), 0)
   await klick('nochmal')
-  await klick('ausführen')
+  assert.equal(await istOffen('entscheidung'), false)
   await ladeSpielstand([{ name: 'Maya', scores: fastVoll, amZug: true }, { name: 'Erich', scores: fastVoll }])
   await wähle(CHANCE, 0, 30)
   await wähle(CHANCE, 1, 29)
@@ -265,4 +266,79 @@ browsertest('Endet das Spiel durch Entfernen, kommt es ins Spielebuch, spätere 
   await klick('add')
   await klick('fertig')
   assert.deepEqual(await namen(), [['Maya']])
+})
+
+browsertest('Spielebuch sichern und wieder laden', async () => {
+  await ladeSpielstand([{ name: 'Maya', scores: [...Array(CHANCE).fill(0), null], amZug: true }])
+  await wähle(CHANCE, 0, 20)
+  await klick('buchöffnen')
+  await inSeite(() => {
+    HTMLAnchorElement.prototype.click = () => {}
+    URL.createObjectURL = datei => ((globalThis.sicherung = datei), 'blob:test')
+  })
+  await klick('buchsichern')
+  const meldung = () => inSeite(() => document.getElementById('buchmeldung').textContent)
+  assert.match(await meldung(), /^Gesichert als kniffelblock-spielebuch-\d{4}-\d\d-\d\d\.json$/)
+  await inSeite(() => document.querySelector('.spiele button').click())
+  await klick('ausführen')
+  const lade = async inhalt => {
+    await inSeite(inhalt => {
+      document.getElementById('buchmeldung').textContent = ''
+      const auswahl = new DataTransfer()
+      auswahl.items.add(inhalt ? new File([inhalt], 'x.json') : globalThis.sicherung)
+      const input = document.getElementById('buchdatei')
+      input.files = auswahl.files
+      input.dispatchEvent(new Event('change'))
+    }, inhalt)
+    while (!(await meldung())) await new Promise(resolve => setTimeout(resolve, 20))
+    return meldung()
+  }
+  const anzahl = () => inSeite(() => JSON.parse(localStorage.getItem('kniffelblock.spielebuch')).length)
+  assert.equal(await anzahl(), 0)
+  assert.equal(await lade('{"spiele":[]}'), 'Diese Datei ist keine lesbare Sicherung des Spielebuchs.')
+  assert.equal(await lade(), '1 Spiel ergänzt.')
+  assert.equal(await lade(), 'Kein neues Spiel in der Sicherung.')
+  assert.equal(await anzahl(), 1)
+})
+
+browsertest('Startet nach dem ersten Besuch auch ohne Netz, mit Netz kommt die aktuelle Fassung', async () => {
+  const typen = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' }
+  const verbindungen = new Set()
+  let titel = 'Kniffelblock'
+  const server = http.createServer((req, res) => {
+    const name = decodeURIComponent(new URL(req.url, 'http://x').pathname).slice(1) || 'index.html'
+    const datei = path.join(__dirname, name)
+    if (!existsSync(datei)) return res.writeHead(404).end()
+    const inhalt = readFileSync(datei)
+    res.writeHead(200, { 'Content-Type': typen[path.extname(name)] ?? 'application/octet-stream', 'Cache-Control': 'max-age=600' })
+    res.end(name === 'index.html' ? inhalt.toString().replace('<title>Kniffelblock', '<title>' + titel) : inhalt)
+  })
+  server.on('connection', s => verbindungen.add(s))
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  const url = `http://127.0.0.1:${server.address().port}/`
+  const stoppe = () => {
+    for (const s of verbindungen) s.destroy()
+    return new Promise(resolve => server.close(resolve))
+  }
+  try {
+    await ladeSeite(url)
+    while (!(await inSeite(() => !!navigator.serviceWorker.controller))) await new Promise(resolve => setTimeout(resolve, 50))
+    const geladen = await inSeite(() => performance.getEntriesByType('resource').map(r => r.name))
+    titel = 'Neue Fassung'
+    await ladeSeite(url)
+    assert.equal(await inSeite(() => document.title), 'Neue Fassung')
+    await stoppe()
+    for (const ziel of [url, url + 'index.html?x=1']) {
+      await ladeSeite(ziel)
+      await prüfe({ status: 'Spieler 1 ist am Zug', frei: [13, 0] })
+    }
+    const fehlt = await send('Runtime.evaluate', {
+      expression: `(async () => { const c = await caches.open('kniffelblock'); const f = []; for (const u of ${JSON.stringify(geladen)}) if (!u.endsWith('/sw.js') && !(await c.match(u))) f.push(u); return f })()`,
+      awaitPromise: true,
+      returnByValue: true,
+    })
+    assert.deepEqual(fehlt.result.value, [])
+  } finally {
+    if (server.listening) await stoppe()
+  }
 })

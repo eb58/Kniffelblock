@@ -73,4 +73,20 @@ const neueRekorde = (buch, id) => {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { leseBuch, trageSpielEin, streicheSpiel, werteBuchAus, neueRekorde }
+const erstelleSicherung = buch => JSON.stringify({ art: 'kniffelblock-spielebuch', spiele: buch }, null, 1)
+// Liefert null, wenn die Datei keine vollständig lesbare Sicherung ist.
+const leseSicherung = text => {
+  try {
+    const { art, spiele } = JSON.parse(text)
+    return art === 'kniffelblock-spielebuch' && Array.isArray(spiele) && spiele.every(istSpiel) ? spiele : null
+  } catch {
+    return null
+  }
+}
+// Spiele, die schon im Buch stehen, bleiben unverändert.
+const ergänzeBuch = (buch, spiele) => {
+  const neu = new Map([...spiele, ...buch].map(spiel => [spiel.id, spiel]))
+  return [...neu.values()].sort((a, b) => Date.parse(a.datum) - Date.parse(b.datum))
+}
+
+if (typeof module !== 'undefined') module.exports = { leseBuch, trageSpielEin, streicheSpiel, werteBuchAus, neueRekorde, erstelleSicherung, leseSicherung, ergänzeBuch }

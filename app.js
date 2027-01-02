@@ -210,7 +210,10 @@ $('siegerblatt').onclick = öffneFinale
 $('finaleschließen').onclick = () => $('finale').close()
 $('nochmal').onclick = () => {
   $('finale').close()
-  $('reset').click()
+  // Steht das Spiel im Spielebuch, geht nichts verloren.
+  if (!ladeBuch().some(spiel => spiel.id === spielId)) return $('reset').click()
+  starteNeuesSpiel()
+  render()
 }
 
 // Je fünf Siege ein Bündel, der fünfte Strich geht quer.
@@ -224,10 +227,11 @@ const formatiereDatum = text => {
   const jahr = datum.getFullYear() === new Date().getFullYear() ? undefined : 'numeric'
   return datum.toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: jahr })
 }
+const zahl = (n, einzahl, mehrzahl) => n + ' ' + (n === 1 ? einzahl : mehrzahl)
 const zeichneBuch = () => {
   const buch = ladeBuch()
+  $('buchsichern').disabled = !buch.length
   const { siege, höchstes, knappster, kniffel } = werteBuchAus(buch)
-  const zahl = (n, einzahl, mehrzahl) => n + ' ' + (n === 1 ? einzahl : mehrzahl)
   $('spielezahl').textContent = buch.length ? zahl(buch.length, 'Spiel', 'Spiele') : ''
   if (!buch.length) return $('seiten').replaceChildren(element('p', 'leer', 'Noch leer. Das erste fertige Spiel steht hier von selbst.'))
   const strichliste = element('ul', 'strichliste')
@@ -281,11 +285,43 @@ const zeichneBuch = () => {
 }
 const öffneBuch = () => {
   zeichneBuch()
+  $('buchmeldung').textContent = ''
   $('buch').showModal()
   $('seiten').scrollTop = 0
 }
 $('buchöffnen').onclick = öffneBuch
 $('finalebuch').onclick = öffneBuch
+// Auf Touchgeräten über das Teilen-Menü, sonst als Download.
+$('buchsichern').onclick = async () => {
+  const name = 'kniffelblock-spielebuch-' + new Date().toLocaleDateString('sv-SE') + '.json'
+  const datei = new File([erstelleSicherung(ladeBuch())], name, { type: 'application/json' })
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [datei] })) {
+    try {
+      return await navigator.share({ files: [datei] })
+    } catch (fehler) {
+      if (fehler.name === 'AbortError') return
+    }
+  }
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(datei)
+  link.download = name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+  $('buchmeldung').textContent = 'Gesichert als ' + name
+}
+$('buchladen').onclick = () => $('buchdatei').click()
+$('buchdatei').onchange = async () => {
+  const [datei] = $('buchdatei').files
+  if (!datei) return
+  const spiele = leseSicherung(await datei.text().catch(() => ''))
+  $('buchdatei').value = ''
+  if (!spiele) return ($('buchmeldung').textContent = 'Diese Datei ist keine lesbare Sicherung des Spielebuchs.')
+  const vorher = ladeBuch()
+  speichereBuch(ergänzeBuch(vorher, spiele))
+  const anzahl = ladeBuch().length - vorher.length
+  zeichneBuch()
+  $('buchmeldung').textContent = anzahl ? zahl(anzahl, 'Spiel', 'Spiele') + ' ergänzt.' : 'Kein neues Spiel in der Sicherung.'
+}
 $('buchschließen').onclick = () => $('buch').close()
 
 const umsortieren = (von, nach) => {
@@ -507,16 +543,17 @@ $('add').onclick = () => {
   document.querySelectorAll('.sheet').forEach(el => (el.scrollLeft = el.scrollWidth))
   $('board').querySelector('.names td:last-child button').click()
 }
+const starteNeuesSpiel = () => {
+  amZug = 0
+  beginneSpiel()
+  spielerListe = spielerListe.map(spieler => erstelleSpieler(spieler.name, spieler.farbe))
+}
 $('reset').onclick = () => {
   nachfragen(
     'Neues Spiel starten?',
     'Alle Punkte werden gelöscht. Die Namen bleiben erhalten.',
     'Neu starten',
-    () => {
-      amZug = 0
-      beginneSpiel()
-      spielerListe = spielerListe.map(spieler => erstelleSpieler(spieler.name, spieler.farbe))
-    },
+    starteNeuesSpiel,
   )
 }
 // Der Browser gibt die Sperre beim Verlassen der Seite frei. Manche erlauben sie erst nach einem Antippen.
@@ -539,3 +576,7 @@ if (spielId === null) {
   if (amZug < 0) führeBuch(false)
 }
 if (ladehinweis) $('save').textContent = ladehinweis
+// Als Datei geöffnet gibt es keinen Service Worker, dann liegt ohnehin alles auf dem Gerät.
+if (location.protocol.startsWith('http')) navigator.serviceWorker?.register('sw.js').catch(() => {})
+// Vom Startbildschirm geöffnet darf der Browser die Daten nicht von selbst aufräumen.
+if (matchMedia('(display-mode:standalone)').matches) navigator.storage?.persist?.().catch(() => {})

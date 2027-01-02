@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kniffelblock</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fff5e3">
 <link rel="stylesheet" href="style.css">
 <script src="farbschema.js"></script>
 </head>
@@ -52,7 +55,9 @@
 <dialog id="buch" aria-labelledby="buchtitel">
   <header><h2 id="buchtitel">Spielebuch</h2><span id="spielezahl"></span></header>
   <div id="seiten" tabindex="-1" autofocus></div>
-  <footer><button id="buchschließen">Schließen</button></footer>
+  <p id="buchmeldung" role="status"></p>
+  <input type="file" id="buchdatei" accept=".json,application/json" aria-label="Sicherung auswählen" hidden>
+  <footer><button id="buchsichern">Sichern</button><button id="buchladen">Laden</button><button id="buchschließen">Schließen</button></footer>
 </dialog>
 <dialog id="entscheidung" aria-labelledby="frage" aria-describedby="folge">
   <h2 id="frage"></h2>

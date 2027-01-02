@@ -208,7 +208,10 @@ progress::-moz-progress-bar{background:#e75837}
 #buch{width:min(560px,96vw);max-height:92dvh;padding:28px 0;box-shadow:0 6px var(--kante),0 24px 60px #102e2944}
 #buch[open]{display:flex;flex-direction:column;gap:16px}
 #buch header,#buch>footer{flex-direction:row;padding:0 28px}
-#buch>footer{justify-content:flex-end;font-size:15px}
+#buch>footer{justify-content:flex-start;font-size:15px}
+#buchschließen{margin-left:auto}
+#buchmeldung{margin:0;padding:0 28px;font-size:14px;color:var(--leise);overflow-wrap:anywhere}
+#buchmeldung:empty{display:none}
 #buchschließen{background:var(--akzent);color:white}
 #spielezahl{color:var(--leise);white-space:nowrap}
 #seiten{overflow-y:auto;padding:0 28px;outline:none}
@@ -234,7 +237,7 @@ progress::-moz-progress-bar{background:#e75837}
 #finale footer{flex-wrap:wrap}
 @media(max-width:640px){
   #buch{padding:20px 0}
-  #buch header,#buch>footer,#seiten{padding-inline:16px}
+  #buch header,#buch>footer,#seiten,#buchmeldung{padding-inline:16px}
   #seiten .rekordliste{padding:8px 12px}
   .rekordliste dt{font-size:14px}
   .rekordliste dd{flex-wrap:wrap;gap:2px 8px}
