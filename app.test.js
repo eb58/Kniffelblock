@@ -173,6 +173,19 @@ browsertest('Spieler verschieben, auch vor dem ersten Eintrag', async () => {
   await prüfe({ namen: ['Spieler 1', 'Spieler 2'], status: 'Spieler 2 ist am Zug', frei: [0, 13], gesamt: [3, 0] })
 })
 
+browsertest('Enter schließt die Namensmaske und übernimmt den Namen', async () => {
+  // Wie beim echten Antippen hat der Namensknopf den Fokus und bekommt ihn beim Schließen zurück.
+  await inSeite(() => document.getElementById('board-name-0').focus())
+  await klick('board-name-0')
+  await send('Input.insertText', { text: 'Julius' })
+  const enter = { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 }
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', text: '\r', ...enter })
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', ...enter })
+  await new Promise(resolve => setTimeout(resolve, 300))
+  assert.equal(await istOffen('spalte'), false)
+  await prüfe({ namen: ['Julius', 'Spieler 2'] })
+})
+
 browsertest('Spieler mitten im Spiel dazunehmen und entfernen', async () => {
   await wähle(0, 0, 1)
   await wähle(0, 1, 2)

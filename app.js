@@ -342,7 +342,10 @@ const spaltenmenü = (spieler, j, tabelle) => {
     save()
   }
   input.onkeydown = e => {
-    if (e.key === 'Enter') dialog.close()
+    if (e.key !== 'Enter') return
+    // Sonst löst dasselbe Enter den wieder fokussierten Namensknopf aus und öffnet die Maske erneut.
+    e.preventDefault()
+    dialog.close()
   }
   const verschieben = ziel => {
     dialog.close()

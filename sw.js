@@ -1,6 +1,6 @@
 // Hält alle Dateien einer Fassung gemeinsam bereit, damit nie alte und neue gemischt werden.
 // Nach jeder Änderung an einer der Dateien nennt sw.test.js die neue Version.
-const version = 'c0f0467787'
+const version = '473a03e8e2'
 const cacheName = 'kniffelblock-' + version
 const dateien = [
   './',
