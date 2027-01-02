@@ -39,6 +39,23 @@ test('Zugfolge überspringt belegte Spalten und läuft im Kreis', () => {
   assert.equal(nächsterZug([false, false]), -1)
 })
 
+const { auswahlwerte } = require('./scores')
+test('Alles außer der Chance lässt sich streichen', () => {
+  const streichbar = kategorien.filter(kategorie => auswahlwerte(kategorie).includes(0)).map(([name]) => name)
+  assert.deepEqual(streichbar, kategorien.map(([name]) => name).filter(name => name !== 'Chance'))
+})
+
+const { bestimmeZug } = require('./scores')
+test('Vor dem ersten Eintrag beginnt die linke Spalte, danach gilt die Zugfolge', () => {
+  const zug = (anzahlen, amZug, einstiege = []) => bestimmeZug(anzahlen.map(ausgefüllt => ({ ausgefüllt })), einstiege, amZug)
+  assert.equal(zug([0, 0, 0], 2), 0)
+  assert.equal(zug([1, 0, 0], 1), 1)
+  assert.equal(zug([1, 1, 1], 3), 0)
+  assert.equal(zug([1, 2, 2], 0), 0)
+  assert.equal(zug([1, 1, 0], 2, [0, 0, 1]), 2)
+  assert.equal(zug([13, 13], 1), -1)
+})
+
 const { verschiebeSpalte } = require('./scores')
 test('Spalte mit Punkten und Farbe in beide Richtungen verschieben', () => {
   const maya = { name: 'Maya', punkte: [2], farbe: 'rot' }

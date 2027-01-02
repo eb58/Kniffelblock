@@ -13,6 +13,8 @@ const kategorien = [
   ['Kniffel', [50], 'Fünf gleiche Würfel.'],
   ['Chance', range(26, 5), 'Alle Augen zählen.'],
 ]
+// 0 steht für Streichen. Die Chance bringt immer Punkte und lässt sich nicht streichen.
+const auswahlwerte = ([name, werte]) => (name === 'Chance' ? werte : [0, ...werte])
 const berechneSummen = punkte => {
   const sum = a => a.reduce((s, v) => s + (v ?? 0), 0)
   const oben = sum(punkte.slice(0, 6)),
@@ -64,6 +66,12 @@ const nächsterZug = (offen, start = 0) => {
   return -1
 }
 
+// Vor dem ersten Eintrag beginnt immer die linke Spalte.
+const bestimmeZug = (summen, einstiege, amZug) => {
+  const begonnen = summen.some(s => s.ausgefüllt > 0)
+  return nächsterZug(rundenstand(summen, einstiege), begonnen ? Math.max(0, amZug) : 0)
+}
+
 const verschiebeSpalte = (liste, von, nach) => {
   const neu = [...liste]
   const [spieler] = neu.splice(von, 1)
@@ -92,4 +100,4 @@ const leseSpielstand = text => {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { kategorien, berechneSummen, rangliste, gespielteRunden, rundenstand, freierName, nächsterZug, verschiebeSpalte, leseSpielstand }
+if (typeof module !== 'undefined') module.exports = { kategorien, auswahlwerte, berechneSummen, rangliste, gespielteRunden, rundenstand, freierName, nächsterZug, bestimmeZug, verschiebeSpalte, leseSpielstand }

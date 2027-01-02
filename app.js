@@ -66,7 +66,7 @@ $('auftritt').querySelector('.wurf').innerHTML = würfelbilder[KNIFFEL].map(zeic
 const strich = '<svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M10 37C31 33 62 22 91 11"/></svg>'
 
 const öffneAuswahl = (spieler, i) => {
-  const [name, werte, hinweis] = kategorien[i]
+  const [name, , hinweis] = kategorien[i]
   $('title').textContent = name + ' · ' + spieler.name
   $('hint').textContent = hinweis
   const select = v => {
@@ -89,9 +89,10 @@ const öffneAuswahl = (spieler, i) => {
     if (lief && amZug < 0) setTimeout(öffneFinale, kniffel ? 2300 : 600)
   }
   $('options').replaceChildren(
-    ...[0, ...werte].map(v => {
+    ...auswahlwerte(kategorien[i]).map(v => {
       const b = button(v === 0 ? 'Streichen' : v, () => select(v))
-      if (spieler.punkte[i] === v) b.className = 'selected'
+      b.classList.toggle('streichen', v === 0)
+      b.classList.toggle('selected', spieler.punkte[i] === v)
       return b
     }),
   )
@@ -256,8 +257,7 @@ const render = () => {
   const fokus = document.activeElement?.id
   const summen = spielerListe.map(spieler => berechneSummen(spieler.punkte))
   board.replaceChildren()
-  const darfEintragen = rundenstand(summen, spielerListe.map(spieler => spieler.einstieg))
-  amZug = nächsterZug(darfEintragen, Math.max(0, amZug))
+  amZug = bestimmeZug(summen, spielerListe.map(spieler => spieler.einstieg), amZug)
   document.querySelector('main').style.setProperty('--zug', spielerListe[amZug]?.farbe || 'var(--akzent)')
   save()
   const row = (label, style, fill) => {
@@ -294,8 +294,8 @@ const render = () => {
       b.style.setProperty('--neigung', ((i * 5 + j * 3) % 7) - 3 + 'deg')
       b.setAttribute('aria-label', spieler.name + ', ' + name + ', ' + (v === 0 ? 'gestrichen' : v ?? 'leer'))
       b.className = v == null ? 'empty' : v === 0 ? 'strike' : ''
-      b.disabled = v == null && !darfEintragen[j]
-      if (b.disabled) b.title = 'Schon eingetragen – erst sind die anderen dran.'
+      b.disabled = v == null && j !== amZug
+      if (b.disabled) b.title = spielerListe[amZug].name + ' ist am Zug.'
       cell.append(b)
     })
     const th = board.rows[board.rows.length - 1].cells[0]
@@ -388,5 +388,16 @@ $('reset').onclick = () => {
     },
   )
 }
+// Der Browser gibt die Sperre beim Verlassen der Seite frei. Manche erlauben sie erst nach einem Antippen.
+let displaysperre = null
+const haltDisplayWach = async () => {
+  if (document.hidden || (displaysperre && !displaysperre.released)) return
+  try {
+    displaysperre = await navigator.wakeLock?.request('screen')
+  } catch {}
+}
+document.addEventListener('visibilitychange', haltDisplayWach)
+document.addEventListener('click', haltDisplayWach)
+haltDisplayWach()
 render()
 if (ladehinweis) $('save').textContent = ladehinweis

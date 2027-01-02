@@ -1,0 +1,202 @@
+// Browsertest der Oberfläche mit dem installierten Chrome oder Edge, gesteuert über das DevTools-Protokoll.
+const { test, before, after, beforeEach } = require('node:test')
+const assert = require('node:assert/strict')
+const { spawn } = require('node:child_process')
+const { existsSync, mkdtempSync, rmSync } = require('node:fs')
+const { tmpdir } = require('node:os')
+const path = require('node:path')
+const { pathToFileURL } = require('node:url')
+const { kategorien } = require('./scores')
+
+const browserpfad = [
+  process.env.CHROME_PATH,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+].find(pfad => pfad && existsSync(pfad))
+const skip = browserpfad ? false : 'Chrome oder Edge nicht gefunden, Pfad über CHROME_PATH angeben'
+const seite = pathToFileURL(path.join(__dirname, 'index.html')).href
+const CHANCE = kategorien.length - 1
+
+let browser, profil, socket
+let nummer = 0
+const antworten = new Map()
+const seitenfehler = []
+let geladen = () => {}
+
+const send = (method, params = {}) =>
+  new Promise((resolve, reject) => {
+    antworten.set(++nummer, { resolve, reject })
+    socket.send(JSON.stringify({ id: nummer, method, params }))
+  })
+const empfange = ({ data }) => {
+  const { id, method, params, result, error } = JSON.parse(data)
+  if (method === 'Page.loadEventFired') geladen()
+  if (method === 'Runtime.exceptionThrown') seitenfehler.push(params.exceptionDetails.exception?.description ?? params.exceptionDetails.text)
+  if (!id) return
+  const { resolve, reject } = antworten.get(id)
+  antworten.delete(id)
+  if (error) reject(new Error(error.message))
+  else resolve(result)
+}
+// Führt die Funktion in der Seite aus. Argumente müssen sich als JSON darstellen lassen.
+const inSeite = async (fn, ...args) => {
+  const { result, exceptionDetails } = await send('Runtime.evaluate', {
+    expression: `(${fn})(...${JSON.stringify(args)})`,
+    returnByValue: true,
+  })
+  if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text)
+  return result.value
+}
+const ladeSeite = async () => {
+  const fertig = new Promise(resolve => (geladen = resolve))
+  await send('Page.navigate', { url: seite })
+  await fertig
+}
+const ladeSpielstand = async spieler => {
+  await inSeite(text => localStorage.setItem('kniffelblock.v1', text), JSON.stringify(spieler))
+  await ladeSeite()
+}
+
+const klick = id => inSeite(id => document.getElementById(id).click(), id)
+const wähle = async (feld, spalte, label) => {
+  await klick(`feld-${feld}-${spalte}`)
+  await inSeite(label => [...document.querySelectorAll('#options button')].find(b => b.textContent === label).click(), String(label))
+}
+const lösche = async (feld, spalte) => {
+  await klick(`feld-${feld}-${spalte}`)
+  await klick('clear')
+}
+const istOffen = id => inSeite(id => document.getElementById(id).open, id)
+const stand = () =>
+  inSeite(() => {
+    const namen = [...document.querySelectorAll('#board .names button')].map(b => b.textContent)
+    return {
+      namen,
+      status: document.getElementById('status').textContent,
+      runde: document.getElementById('runde').textContent,
+      gesamt: [...document.querySelectorAll('#result td')].map(td => Number(td.lastChild.textContent)),
+      frei: namen.map((_, j) => document.querySelectorAll(`.score td:nth-child(${j + 2}) button.empty:not(:disabled)`).length),
+    }
+  })
+const prüfe = async erwartet => {
+  const ist = await stand()
+  assert.deepEqual(Object.fromEntries(Object.keys(erwartet).map(k => [k, ist[k]])), erwartet)
+}
+
+before(async () => {
+  if (skip) return
+  profil = mkdtempSync(path.join(tmpdir(), 'kniffelblock-'))
+  browser = spawn(browserpfad, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profil}`, '--no-first-run', 'about:blank'])
+  const port = await new Promise((resolve, reject) => {
+    let ausgabe = ''
+    browser.stderr.on('data', text => {
+      ausgabe += text
+      const treffer = ausgabe.match(/ws:\/\/127\.0\.0\.1:(\d+)/)
+      if (treffer) resolve(treffer[1])
+    })
+    browser.on('error', reject)
+    browser.on('exit', () => reject(new Error('Browser beendet: ' + ausgabe)))
+  })
+  const ziel = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json()
+  socket = new WebSocket(ziel.webSocketDebuggerUrl)
+  socket.onmessage = empfange
+  await new Promise((resolve, reject) => {
+    socket.onopen = resolve
+    socket.onerror = () => reject(new Error('Keine Verbindung zum Browser'))
+  })
+  await send('Page.enable')
+  await send('Runtime.enable')
+}, { timeout: 30000 })
+
+after(async () => {
+  if (browser && browser.exitCode === null) {
+    const beendet = new Promise(resolve => browser.once('exit', resolve))
+    if (socket?.readyState === WebSocket.OPEN) send('Browser.close')
+    else browser.kill()
+    await beendet
+  }
+  socket?.close()
+  // Unter Windows gibt der Browser sein Profil erst kurz nach dem Beenden frei.
+  if (profil) rmSync(profil, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 })
+}, { timeout: 15000 })
+
+beforeEach(async () => {
+  if (skip) return
+  await ladeSeite()
+  await inSeite(() => localStorage.clear())
+  await ladeSeite()
+  seitenfehler.length = 0
+})
+
+const browsertest = (name, ablauf) =>
+  test(name, { skip, timeout: 20000 }, async () => {
+    await ablauf()
+    assert.deepEqual(seitenfehler, [])
+  })
+
+browsertest('Nur wer am Zug ist, kann eintragen, Korrigieren und Löschen gehen immer', async () => {
+  await prüfe({ status: 'Spieler 1 ist am Zug', frei: [13, 0] })
+  await wähle(0, 0, 3)
+  await prüfe({ status: 'Spieler 2 ist am Zug', frei: [0, 13], gesamt: [3, 0] })
+  await klick('feld-1-0')
+  assert.equal(await istOffen('picker'), false)
+  await wähle(0, 0, 4)
+  await prüfe({ status: 'Spieler 2 ist am Zug', gesamt: [4, 0] })
+  await wähle(8, 1, 'Streichen')
+  await prüfe({ status: 'Spieler 1 ist am Zug', runde: 'Runde 2 / 13', frei: [12, 0], gesamt: [4, 0] })
+  await lösche(8, 1)
+  await prüfe({ status: 'Spieler 2 ist am Zug', runde: 'Runde 1 / 13', frei: [0, 13] })
+})
+
+browsertest('Spielstand übersteht das Neuladen', async () => {
+  await wähle(CHANCE, 0, 22)
+  await wähle(0, 1, 'Streichen')
+  await wähle(11, 0, 50)
+  const vorher = await stand()
+  await ladeSeite()
+  assert.deepEqual(await stand(), vorher)
+  await prüfe({ status: 'Spieler 2 ist am Zug', gesamt: [72, 0], frei: [0, 12] })
+})
+
+browsertest('Spieler verschieben, auch vor dem ersten Eintrag', async () => {
+  await klick('board-name-1')
+  await klick('links')
+  await prüfe({ namen: ['Spieler 2', 'Spieler 1'], status: 'Spieler 2 ist am Zug', frei: [13, 0] })
+  await wähle(0, 0, 3)
+  await klick('board-name-0')
+  await klick('rechts')
+  await prüfe({ namen: ['Spieler 1', 'Spieler 2'], status: 'Spieler 1 ist am Zug', frei: [13, 0], gesamt: [0, 3] })
+})
+
+browsertest('Spieler mitten im Spiel dazunehmen und entfernen', async () => {
+  await wähle(0, 0, 1)
+  await wähle(0, 1, 2)
+  await wähle(1, 0, 4)
+  await klick('add')
+  await klick('fertig')
+  await prüfe({ namen: ['Spieler 1', 'Spieler 2', 'Spieler 3'], status: 'Spieler 2 ist am Zug', frei: [0, 12, 0] })
+  await wähle(1, 1, 6)
+  await prüfe({ status: 'Spieler 3 ist am Zug', runde: 'Runde 2 / 13', frei: [0, 0, 13] })
+  await klick('board-name-0')
+  await klick('entfernen')
+  assert.equal(await istOffen('entscheidung'), true)
+  await klick('ausführen')
+  await prüfe({ namen: ['Spieler 2', 'Spieler 3'], status: 'Spieler 3 ist am Zug', gesamt: [8, 0], frei: [0, 13] })
+})
+
+browsertest('Nach dem letzten Eintrag öffnet sich das Siegerblatt, danach beginnt ein neues Spiel', async () => {
+  const fastVoll = [...Array(CHANCE).fill(0), null]
+  await ladeSpielstand([{ name: 'Maya', scores: fastVoll, amZug: true }, { name: 'Erich', scores: fastVoll }])
+  await wähle(CHANCE, 0, 20)
+  assert.equal(await istOffen('finale'), false)
+  await wähle(CHANCE, 1, 25)
+  await prüfe({ status: 'Erich gewinnt!', runde: 'Spielende', gesamt: [20, 25] })
+  while (!(await istOffen('finale'))) await new Promise(resolve => setTimeout(resolve, 50))
+  await klick('nochmal')
+  await klick('ausführen')
+  await prüfe({ namen: ['Maya', 'Erich'], status: 'Maya ist am Zug', gesamt: [0, 0], frei: [13, 0] })
+})

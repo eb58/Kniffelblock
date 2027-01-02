@@ -9,7 +9,7 @@ Ein digitaler Punkteblock für den Spieltisch. Ihr würfelt mit fünf echten Wü
 Für das Spielen ohne Internet das Repository über **Code → Download ZIP** herunterladen, entpacken und [index.html](index.html) im Browser öffnen. Eine Installation oder ein Server ist nicht nötig.
 
 1. Einen Namen im Tabellenkopf antippen, um ihn zu ändern oder die Person zu verschieben oder zu entfernen. Mit **＋ Spieler** fügt ihr Personen hinzu.
-2. Nach dem Würfeln in der eigenen Spalte die gewünschte Kategorie wählen und die Punkte antippen. Wählt **Streichen**, wenn ihr für das Feld keine Punkte eintragen wollt.
+2. Nach dem Würfeln in der eigenen Spalte die gewünschte Kategorie wählen und die Punkte antippen. Wählt **Streichen**, wenn ihr für das Feld keine Punkte eintragen wollt. Nur die Chance lässt sich nicht streichen, denn sie bringt immer Punkte.
 
 ## Sitzordnung ändern
 
@@ -17,11 +17,13 @@ Zieht einen Namen auf einen anderen Spaltenkopf. Auf dem Smartphone tippt ihr de
 
 ## So funktioniert die Rundensperre
 
-Pro Runde trägt jede Person genau einmal ein. Die Statuszeile und die eingefärbte Spalte zeigen, wer als Nächstes dran ist. Ihr könnt auch außer der Reihe eintragen. Sobald Maya eingetragen hat, sind ihre freien Felder schraffiert und gesperrt. Haben auch Erich und Mira eingetragen, beginnt die nächste Runde.
+Pro Runde trägt jede Person genau einmal ein. Die Statuszeile und die eingefärbte Spalte zeigen, wer als Nächstes dran ist. Nur diese Person kann ein freies Feld ausfüllen. Die freien Felder der anderen sind schraffiert und gesperrt. Haben alle eingetragen, beginnt die nächste Runde.
+
+**Wer anfängt**, sitzt links. Vor dem ersten Eintrag ist immer die linke Spalte am Zug. Soll jemand anderes beginnen, verschiebt ihr die Person vorher ganz nach links.
 
 **Später einsteigen** geht auch. Wer mitten im Spiel dazukommt, spielt ab der laufenden Runde mit und holt die verpassten Felder am Ende nach. Die anderen müssen nicht warten.
 
-**Korrigieren** geht jederzeit. Wählt ein belegtes Feld und ändert den Wert oder wählt **Eintrag löschen**. Ein gelöschtes Feld ist wieder offen. Ein gestrichenes Feld zählt als Spielzug.
+**Korrigieren** geht jederzeit. Wählt ein belegtes Feld und ändert den Wert oder wählt **Eintrag löschen**. Ein gelöschtes Feld ist wieder offen und die Person ist noch einmal am Zug. Ein gestrichenes Feld zählt als Spielzug.
 
 ## Wertung
 
@@ -44,6 +46,8 @@ Ein Kniffel und der Bonus werden kurz animiert. Wer im Betriebssystem reduzierte
 
 Der Block folgt dem hellen oder dunklen Farbschema des Geräts. Auf schmalen Bildschirmen bleibt das Gesamtergebnis beim Scrollen am unteren Rand sichtbar.
 
+Solange der Block im Vordergrund geöffnet ist, bleibt das Display an. Das braucht einen aktuellen Browser (auf dem iPhone ab iOS 16.4) und kann im Energiesparmodus ausbleiben.
+
 ## Spielstand
 
 Der Block speichert nach jeder Änderung automatisch im aktuellen Browser auf diesem Gerät. Öffnet den Block zum Weiterspielen im selben Browserprofil über denselben Link oder dieselbe Datei. Die Online-Fassung und die heruntergeladene Datei haben getrennte Spielstände. Beim Löschen der Browserdaten kann der Spielstand verloren gehen. Ist ein Spielstand beschädigt, beginnt ein neues Spiel und die unlesbaren Daten bleiben im Browserspeicher unter `kniffelblock.v1.defekt` erhalten.
@@ -56,7 +60,7 @@ Die Oberfläche besteht aus [index.html](index.html), [style.css](style.css) und
 
 Die Handschrift ist [Caveat](https://github.com/googlefonts/caveat) und liegt unter [fonts](fonts) lokal bei ([Lizenz](fonts/OFL.txt)).
 
-Die [Tests](scores.test.js) laufen mit Node.js. Führt im Projektordner diesen Befehl aus.
+Die Tests laufen mit Node.js ab Version 22 und brauchen keine weiteren Pakete. [scores.test.js](scores.test.js) prüft die Spielregeln, [app.test.js](app.test.js) spielt die wichtigsten Abläufe im installierten Chrome oder Edge durch. Liegt der Browser an einem ungewöhnlichen Ort, gebt den Pfad in der Umgebungsvariable `CHROME_PATH` an. Ohne Browser werden diese Abläufe übersprungen. Führt im Projektordner diesen Befehl aus.
 
 ```sh
 node --test

@@ -24,7 +24,7 @@
 
 ## Prüfen
 
-- node --test für die Fachlogik.
+- node --test für die Fachlogik (scores.test.js) und die Abläufe im Browser (app.test.js, braucht Chrome oder Edge).
 - Änderungen an der Oberfläche breit und schmal (≤ 640 px) im Browser prüfen. Punkte eintragen, streichen, korrigieren und die Summen kontrollieren.
 
 - Für Rückfragen und Meldungen eigene Oberflächen im Stil des Kniffelblocks verwenden. Keine Browserdialoge mit alert, confirm oder prompt.
