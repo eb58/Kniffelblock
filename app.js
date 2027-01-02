@@ -65,8 +65,10 @@ const erstelleStempel = () => {
 $('auftritt').querySelector('.wurf').innerHTML = würfelbilder[KNIFFEL].map(zeichneWürfel).join('')
 const strich = '<svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M10 37C31 33 62 22 91 11"/></svg>'
 
+const haken = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5.5 5.5L20 6"/></svg>'
+
 const öffneAuswahl = (spieler, i) => {
-  const [name, , hinweis] = kategorien[i]
+  const [name, werte, hinweis] = kategorien[i]
   $('title').textContent = name + ' · ' + spieler.name
   $('hint').textContent = hinweis
   const select = v => {
@@ -92,6 +94,11 @@ const öffneAuswahl = (spieler, i) => {
     ...auswahlwerte(kategorien[i]).map(v => {
       const b = button(v === 0 ? 'Streichen' : v, () => select(v))
       b.classList.toggle('streichen', v === 0)
+      if (v && werte.length === 1) {
+        b.className = 'haken'
+        b.innerHTML = haken
+        b.setAttribute('aria-label', v + ' Punkte')
+      }
       b.classList.toggle('selected', spieler.punkte[i] === v)
       return b
     }),

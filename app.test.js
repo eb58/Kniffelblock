@@ -64,7 +64,7 @@ const ladeSpielstand = async spieler => {
 const klick = id => inSeite(id => document.getElementById(id).click(), id)
 const wähle = async (feld, spalte, label) => {
   await klick(`feld-${feld}-${spalte}`)
-  await inSeite(label => [...document.querySelectorAll('#options button')].find(b => b.textContent === label).click(), String(label))
+  await inSeite(label => [...document.querySelectorAll('#options button')].find(b => (b.ariaLabel ?? b.textContent) === label).click(), String(label))
 }
 const lösche = async (feld, spalte) => {
   await klick(`feld-${feld}-${spalte}`)
@@ -155,7 +155,7 @@ browsertest('Nur wer am Zug ist, kann eintragen, Korrigieren und Löschen gehen 
 browsertest('Spielstand übersteht das Neuladen', async () => {
   await wähle(CHANCE, 0, 22)
   await wähle(0, 1, 'Streichen')
-  await wähle(11, 0, 50)
+  await wähle(11, 0, '50 Punkte')
   const vorher = await stand()
   await ladeSeite()
   assert.deepEqual(await stand(), vorher)

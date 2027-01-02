@@ -9,7 +9,7 @@ Ein digitaler Punkteblock für den Spieltisch. Ihr würfelt mit fünf echten Wü
 Für das Spielen ohne Internet das Repository über **Code → Download ZIP** herunterladen, entpacken und [index.html](index.html) im Browser öffnen. Eine Installation oder ein Server ist nicht nötig.
 
 1. Einen Namen im Tabellenkopf antippen, um ihn zu ändern oder die Person zu verschieben oder zu entfernen. Mit **＋ Spieler** fügt ihr Personen hinzu.
-2. Nach dem Würfeln in der eigenen Spalte die gewünschte Kategorie wählen und die Punkte antippen. Wählt **Streichen**, wenn ihr für das Feld keine Punkte eintragen wollt. Nur die Chance lässt sich nicht streichen, denn sie bringt immer Punkte.
+2. Nach dem Würfeln in der eigenen Spalte die gewünschte Kategorie wählen und die Punkte antippen. Bei festen Punktzahlen wie beim Full House genügt der grüne Haken. Wählt **Streichen**, wenn ihr für das Feld keine Punkte eintragen wollt. Nur die Chance lässt sich nicht streichen, denn sie bringt immer Punkte.
 
 ## Sitzordnung ändern
 
