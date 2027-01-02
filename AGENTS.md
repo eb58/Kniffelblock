@@ -22,6 +22,7 @@
 - Statische Browser-App ohne Build. index.html direkt öffnen.
 - Spiellogik ohne DOM in scores.js halten, Auswertung des Spielebuchs in spielebuch.js. app.js verwaltet Oberfläche und lokalen Spielstand. Beim Ändern der Datenstruktur vorhandene Spielstände berücksichtigen.
 - Neue Dateien, die die Seite lädt, auch in der Liste in sw.js eintragen, sonst fehlen sie ohne Netz.
+- Nach jeder Änderung an einer dort gelisteten Datei die Version in sw.js auf den Wert setzen, den sw.test.js nennt. Sonst bekommen die Geräte die Änderung nicht.
 
 ## Prüfen
 

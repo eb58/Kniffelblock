@@ -1,5 +1,7 @@
-// Hält den Block für den Start ohne Netz bereit. Mit Netz kommt immer die aktuelle Fassung vom Server.
-const cacheName = 'kniffelblock'
+// Hält alle Dateien einer Fassung gemeinsam bereit, damit nie alte und neue gemischt werden.
+// Nach jeder Änderung an einer der Dateien nennt sw.test.js die neue Version.
+const version = 'c0f0467787'
+const cacheName = 'kniffelblock-' + version
 const dateien = [
   './',
   'index.html',
@@ -15,24 +17,28 @@ const dateien = [
   'icons/icon-512.png',
   'fonts/caveat.woff2',
 ]
-const lade = async request => {
+// Die Version in der Adresse umgeht Zwischenspeicher, die noch die alte Datei haben.
+const ladeFassung = async () => {
+  const antworten = await Promise.all(dateien.map(datei => fetch(datei + '?v=' + version, { cache: 'no-cache' })))
+  if (!antworten.every(antwort => antwort.ok)) throw new Error('Fassung unvollständig')
   const cache = await caches.open(cacheName)
-  try {
-    const antwort = await fetch(request, { cache: 'no-cache', signal: AbortSignal.timeout(5000) })
-    if (antwort.ok) await cache.put(request, antwort.clone())
-    return antwort
-  } catch (fehler) {
-    const kopie = await cache.match(request, { ignoreSearch: true })
-    if (kopie) return kopie
-    throw fehler
-  }
+  await Promise.all(dateien.map((datei, i) => cache.put(datei, antworten[i])))
+}
+const räumeAuf = async () => {
+  const namen = await caches.keys()
+  await Promise.all(namen.filter(name => /^kniffelblock(-|$)/.test(name) && name !== cacheName).map(name => caches.delete(name)))
+  await self.clients.claim()
+}
+const antworte = async request => {
+  const cache = await caches.open(cacheName)
+  return (await cache.match(request, { ignoreSearch: true })) ?? fetch(request)
 }
 self.addEventListener('install', event => {
   self.skipWaiting()
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(dateien.map(datei => new Request(datei, { cache: 'no-cache' })))))
+  event.waitUntil(ladeFassung())
 })
-self.addEventListener('activate', event => event.waitUntil(self.clients.claim()))
+self.addEventListener('activate', event => event.waitUntil(räumeAuf()))
 self.addEventListener('fetch', event => {
   const { request } = event
-  if (request.method === 'GET' && request.url.startsWith(self.registration.scope)) event.respondWith(lade(request))
+  if (request.method === 'GET' && request.url.startsWith(self.registration.scope)) event.respondWith(antworte(request))
 })

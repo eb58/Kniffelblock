@@ -594,6 +594,16 @@ if (spielId === null) {
 }
 if (ladehinweis) $('save').textContent = ladehinweis
 // Als Datei geöffnet gibt es keinen Service Worker, dann liegt ohnehin alles auf dem Gerät.
-if (location.protocol.startsWith('http')) navigator.serviceWorker?.register('sw.js').catch(() => {})
+// Beim Entwickeln auf dem eigenen Rechner würde er geänderte Dateien verdecken.
+const { serviceWorker } = navigator
+if (['localhost', '127.0.0.1'].includes(location.hostname)) serviceWorker?.getRegistration().then(r => r?.unregister()).catch(() => {})
+else if (location.protocol.startsWith('http') && serviceWorker) {
+  const warAktiv = !!serviceWorker.controller
+  // Eine neue Fassung gilt sofort, außer jemand trägt gerade etwas ein. Dann gilt sie beim nächsten Öffnen.
+  serviceWorker.addEventListener('controllerchange', () => {
+    if (warAktiv && !document.querySelector('dialog[open]')) location.reload()
+  })
+  serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {})
+}
 // Vom Startbildschirm geöffnet darf der Browser die Daten nicht von selbst aufräumen.
 if (matchMedia('(display-mode:standalone)').matches) navigator.storage?.persist?.().catch(() => {})

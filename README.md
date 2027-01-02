@@ -73,7 +73,7 @@ Der Block speichert nach jeder Änderung automatisch im aktuellen Browser auf di
 
 ## Entwicklung
 
-Die Oberfläche besteht aus [index.html](index.html), [style.css](style.css) und [app.js](app.js). Die Berechnung der Punkte und die Rundensperre liegen in [scores.js](scores.js) und lassen sich unabhängig vom Browser testen. Das gilt auch für die Auswertung des Spielebuchs in [spielebuch.js](spielebuch.js). [farbschema.js](farbschema.js) wählt das Farbschema, bevor die Seite gezeichnet wird. [sw.js](sw.js) hält alle Dateien für den Start ohne Netz bereit, mit Netz wird immer die aktuelle Fassung geladen. [manifest.webmanifest](manifest.webmanifest) und [icons](icons) beschreiben die App auf dem Startbildschirm.
+Die Oberfläche besteht aus [index.html](index.html), [style.css](style.css) und [app.js](app.js). Die Berechnung der Punkte und die Rundensperre liegen in [scores.js](scores.js) und lassen sich unabhängig vom Browser testen. Das gilt auch für die Auswertung des Spielebuchs in [spielebuch.js](spielebuch.js). [farbschema.js](farbschema.js) wählt das Farbschema, bevor die Seite gezeichnet wird. [sw.js](sw.js) hält alle Dateien einer Fassung gemeinsam für den Start ohne Netz bereit. Eine neue Fassung wird im Hintergrund vollständig geladen und erst dann verwendet. Nach jeder Änderung muss dort die Version angepasst werden, [sw.test.js](sw.test.js) nennt den passenden Wert. Auf `localhost` ist das abgeschaltet. [manifest.webmanifest](manifest.webmanifest) und [icons](icons) beschreiben die App auf dem Startbildschirm.
 
 Die Handschrift ist [Caveat](https://github.com/googlefonts/caveat) und liegt unter [fonts](fonts) lokal bei ([Lizenz](fonts/OFL.txt)).
 

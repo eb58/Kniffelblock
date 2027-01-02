@@ -301,21 +301,24 @@ browsertest('Spielebuch sichern und wieder laden', async () => {
   assert.equal(await anzahl(), 1)
 })
 
-browsertest('Startet nach dem ersten Besuch auch ohne Netz, mit Netz kommt die aktuelle Fassung', async () => {
+browsertest('Startet nach dem ersten Besuch auch ohne Netz, eine neue Fassung kommt nur als Ganzes', async () => {
   const typen = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' }
   const verbindungen = new Set()
   let titel = 'Kniffelblock'
+  let version = 'eins'
+  let fehlend = ''
   const server = http.createServer((req, res) => {
     const name = decodeURIComponent(new URL(req.url, 'http://x').pathname).slice(1) || 'index.html'
     const datei = path.join(__dirname, name)
-    if (!existsSync(datei)) return res.writeHead(404).end()
+    if (!existsSync(datei) || name === fehlend) return res.writeHead(404).end()
     const inhalt = readFileSync(datei)
     res.writeHead(200, { 'Content-Type': typen[path.extname(name)] ?? 'application/octet-stream', 'Cache-Control': 'max-age=600' })
-    res.end(name === 'index.html' ? inhalt.toString().replace('<title>Kniffelblock', '<title>' + titel) : inhalt)
+    if (name === 'index.html') return res.end(inhalt.toString().replace('<title>Kniffelblock', '<title>' + titel))
+    res.end(name === 'sw.js' ? inhalt.toString().replace(/const version = '[^']*'/, `const version = '${version}'`) : inhalt)
   })
   server.on('connection', s => verbindungen.add(s))
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
-  const url = `http://127.0.0.1:${server.address().port}/`
+  const url = `http://kniffel.localhost:${server.address().port}/`
   const stoppe = () => {
     for (const s of verbindungen) s.destroy()
     return new Promise(resolve => server.close(resolve))
@@ -324,16 +327,30 @@ browsertest('Startet nach dem ersten Besuch auch ohne Netz, mit Netz kommt die a
     await ladeSeite(url)
     while (!(await inSeite(() => !!navigator.serviceWorker.controller))) await new Promise(resolve => setTimeout(resolve, 50))
     const geladen = await inSeite(() => performance.getEntriesByType('resource').map(r => r.name))
+    const warte = ms => new Promise(resolve => setTimeout(resolve, ms))
+    const seitentitel = () => inSeite(() => document.title)
+    // Ohne neue Version und bei unvollständiger Fassung bleibt alles beim Alten.
     titel = 'Neue Fassung'
     await ladeSeite(url)
-    assert.equal(await inSeite(() => document.title), 'Neue Fassung')
+    assert.equal(await seitentitel(), 'Kniffelblock')
+    version = 'zwei'
+    fehlend = 'scores.js'
+    await ladeSeite(url)
+    await warte(500)
+    await ladeSeite(url)
+    assert.equal(await seitentitel(), 'Kniffelblock')
+    fehlend = ''
+    await ladeSeite(url)
+    while ((await seitentitel().catch(() => '')) !== 'Neue Fassung') await warte(50)
+    await warte(200)
+    assert.deepEqual(await send('Runtime.evaluate', { expression: 'caches.keys()', awaitPromise: true, returnByValue: true }).then(r => r.result.value), ['kniffelblock-zwei'])
     await stoppe()
     for (const ziel of [url, url + 'index.html?x=1']) {
       await ladeSeite(ziel)
       await prüfe({ status: 'Spieler 1 beginnt', frei: [13, 0] })
     }
     const fehlt = await send('Runtime.evaluate', {
-      expression: `(async () => { const c = await caches.open('kniffelblock'); const f = []; for (const u of ${JSON.stringify(geladen)}) if (!u.endsWith('/sw.js') && !(await c.match(u))) f.push(u); return f })()`,
+      expression: `(async () => { const c = await caches.open('kniffelblock-zwei'); const f = []; for (const u of ${JSON.stringify(geladen)}) if (!u.endsWith('/sw.js') && !(await c.match(u, { ignoreSearch: true }))) f.push(u); return f })()`,
       awaitPromise: true,
       returnByValue: true,
     })
