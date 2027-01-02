@@ -14,7 +14,7 @@ const kategorien = [
   ['Chance', range(26, 5), 'Alle Augen zählen.'],
 ]
 // 0 steht für Streichen. Die Chance bringt immer Punkte und lässt sich nicht streichen.
-const auswahlwerte = ([name, werte]) => (name === 'Chance' ? werte : [0, ...werte])
+const auswahlwerte = ([name, werte]) => (name === 'Chance' ? werte : [...werte, 0])
 const berechneSummen = punkte => {
   const sum = a => a.reduce((s, v) => s + (v ?? 0), 0)
   const oben = sum(punkte.slice(0, 6)),

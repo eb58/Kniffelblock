@@ -41,7 +41,7 @@ test('Zugfolge überspringt belegte Spalten und läuft im Kreis', () => {
 
 const { auswahlwerte } = require('./scores')
 test('Alles außer der Chance lässt sich streichen', () => {
-  const streichbar = kategorien.filter(kategorie => auswahlwerte(kategorie).includes(0)).map(([name]) => name)
+  const streichbar = kategorien.filter(kategorie => auswahlwerte(kategorie).at(-1) === 0).map(([name]) => name)
   assert.deepEqual(streichbar, kategorien.map(([name]) => name).filter(name => name !== 'Chance'))
 })
 

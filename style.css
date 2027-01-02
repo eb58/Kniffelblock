@@ -62,11 +62,11 @@ dialog::backdrop{background:#102e29a6}
 h2{font-size:29px;overflow-wrap:anywhere}
 #options{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:7px;margin:22px 0}
 #options button{padding:10px 0}
-#options .streichen{grid-column:span 2;display:flex;align-items:center;justify-content:center;gap:5px}
+#options .streichen{grid-column:-3/-1;display:flex;align-items:center;justify-content:center;gap:5px}
 #options .streichen::before{content:'';width:12px;height:12px;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 100% no-repeat;transform:rotate(45deg)}
 #options .streichen:not(.selected){color:var(--rot);border-color:#c4755f}
 #options:has(> :last-child:nth-child(2)){grid-template-columns:repeat(2,1fr)}
-#options .streichen:nth-last-child(2){grid-column:auto}
+#options .streichen:nth-child(2){grid-column:auto}
 #options .haken{display:grid;place-items:center}
 #options .haken:not(.selected){color:var(--fortschritt);border-color:currentColor}
 .haken svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
