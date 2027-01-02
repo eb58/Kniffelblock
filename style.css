@@ -109,7 +109,9 @@ th{padding:0 5px}
 progress::-moz-progress-bar{background:#e75837}
 #progress::-webkit-progress-value{background:var(--fortschritt)}
 #progress::-moz-progress-bar{background:var(--fortschritt)}
-.names .am-zug{background:color-mix(in srgb,var(--zug) 21%,var(--papier))}
+.names .am-zug{position:relative;background:color-mix(in srgb,var(--zug) 21%,var(--papier))}
+.kreis{position:absolute;inset:0;margin:auto;width:min(100% - 4px,var(--zeichen)*.42em + 1.5em);height:min(1.75em,100% - 6px);font:700 28px Handschrift,cursive;pointer-events:none;overflow:visible;fill:none;stroke:var(--zug);stroke-width:3;stroke-linecap:round}
+.kreis path{vector-effect:non-scaling-stroke}
 .score .am-zug{background:color-mix(in srgb,var(--zug) 9%,var(--papier))}
 .score .am-zug button:hover{background:color-mix(in srgb,var(--zug) 25%,var(--papier))}
 .sum .am-zug{background:color-mix(in srgb,var(--zug) 14%,var(--summe))}
@@ -117,10 +119,12 @@ progress::-moz-progress-bar{background:#e75837}
 .total .am-zug span{color:white}
 @media(max-width:640px){
   #status{font-size:18px;gap:7px}
+  .kreis{font-size:22px;stroke-width:2.5}
   #runde{font-size:10px}
 }
 @media(prefers-reduced-motion:no-preference){
   .am-zug{animation:zugwechsel .24s ease-out}
+  .kreis{animation:schreiben .45s ease-out}
   @keyframes zugwechsel{from{background-color:transparent}}
   .frisch{animation:schreiben .45s ease-out}
   @keyframes schreiben{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
@@ -144,7 +148,7 @@ progress::-moz-progress-bar{background:#e75837}
 #entfernen{color:var(--rot);border-color:transparent}
 #fertig,#finaleschließen{background:var(--akzent);color:white}
 .stempel{display:inline-block;padding:1px 7px;border:2px solid;border-radius:6px;color:var(--rot);font:bold 18px/1.2 Georgia;rotate:-8deg}
-#siegerblatt{padding:7px 14px;font-size:13px;white-space:nowrap}
+#siegerblatt,#startwechsel{padding:7px 14px;font-size:13px;white-space:nowrap}
 #finale{width:min(560px,96vw);padding:30px;box-shadow:0 6px var(--kante),0 24px 60px #102e2944}
 .krone,.schwung{display:block;margin:auto}
 .krone{width:106px;color:var(--text)}

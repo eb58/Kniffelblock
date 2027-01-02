@@ -66,10 +66,20 @@ const nächsterZug = (offen, start = 0) => {
   return -1
 }
 
-// Vor dem ersten Eintrag beginnt immer die linke Spalte.
-const bestimmeZug = (summen, einstiege, amZug) => {
-  const begonnen = summen.some(s => s.ausgefüllt > 0)
-  return nächsterZug(rundenstand(summen, einstiege), begonnen ? Math.max(0, amZug) : 0)
+const istBegonnen = summen => summen.some(s => s.ausgefüllt > 0)
+// Vor dem ersten Eintrag ist immer der Startspieler am Zug.
+const bestimmeZug = (summen, einstiege, amZug, start = 0) =>
+  nächsterZug(rundenstand(summen, einstiege), istBegonnen(summen) ? Math.max(0, amZug) : start)
+// Ohne Angabe, wie in älteren Spielständen, beginnt die linke Spalte.
+const startIndex = spielerListe => Math.max(0, spielerListe.findIndex(spieler => spieler.beginnt))
+const setzeStart = (spielerListe, index) => spielerListe.forEach((spieler, j) => (spieler.beginnt = j === index))
+// Geht der Startspieler vor dem Spiel, beginnt die nächste Person. Geht er später, ist sie im nächsten Spiel dran.
+const entferneSpieler = (spielerListe, j, begonnen) => {
+  const start = startIndex(spielerListe)
+  const rest = spielerListe.filter((_, k) => k !== j)
+  const neu = j < start || (j === start && begonnen) ? start - 1 : start
+  setzeStart(rest, (neu + rest.length) % rest.length)
+  return rest
 }
 
 const verschiebeSpalte = (liste, von, nach) => {
@@ -85,13 +95,14 @@ const leseSpielstand = text => {
   try {
     const daten = JSON.parse(text)
     if (!Array.isArray(daten) || !daten.length) return null
-    const spieler = daten.map(({ name, scores, farbe, einstieg }) => {
+    const spieler = daten.map(({ name, scores, farbe, einstieg, beginnt }) => {
       if (typeof name !== 'string' || scores.length !== kategorien.length || !scores.every(gültig)) throw new Error()
       return {
         name,
         punkte: scores,
         farbe: /^#[0-9a-f]{6}$/i.test(farbe) ? farbe : undefined,
         einstieg: Number.isInteger(einstieg) && einstieg > 0 ? einstieg : 0,
+        beginnt: beginnt === true,
       }
     })
     return { spieler, amZug: Math.max(0, daten.findIndex(d => d.amZug)) }
@@ -100,4 +111,4 @@ const leseSpielstand = text => {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { kategorien, auswahlwerte, berechneSummen, rangliste, gespielteRunden, rundenstand, freierName, nächsterZug, bestimmeZug, verschiebeSpalte, leseSpielstand }
+if (typeof module !== 'undefined') module.exports = { kategorien, auswahlwerte, berechneSummen, rangliste, gespielteRunden, rundenstand, freierName, nächsterZug, istBegonnen, bestimmeZug, startIndex, setzeStart, entferneSpieler, verschiebeSpalte, leseSpielstand }

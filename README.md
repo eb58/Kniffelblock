@@ -21,7 +21,7 @@ Zieht einen Namen auf einen anderen Spaltenkopf. Auf dem Smartphone tippt ihr de
 
 Pro Runde trägt jede Person genau einmal ein. Die Statuszeile und die eingefärbte Spalte zeigen, wer als Nächstes dran ist. Nur diese Person kann ein freies Feld ausfüllen. Die freien Felder der anderen sind schraffiert und gesperrt. Haben alle eingetragen, beginnt die nächste Runde.
 
-**Wer anfängt**, sitzt links. Vor dem ersten Eintrag ist immer die linke Spalte am Zug. Soll jemand anderes beginnen, verschiebt ihr die Person vorher ganz nach links.
+**Wer anfängt**, steht vor dem ersten Eintrag in der Statuszeile. Mit **Wechseln** bestimmt ihr die nächste Person. Danach geht es der Reihe nach von links nach rechts weiter. Nach einem fertigen Spiel beginnt beim nächsten Mal automatisch die Person rechts daneben, nach einem abgebrochenen noch einmal dieselbe.
 
 **Später einsteigen** geht auch. Wer mitten im Spiel dazukommt, spielt ab der laufenden Runde mit und holt die verpassten Felder am Ende nach. Die anderen müssen nicht warten.
 

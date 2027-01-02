@@ -46,14 +46,34 @@ test('Alles außer der Chance lässt sich streichen', () => {
 })
 
 const { bestimmeZug } = require('./scores')
-test('Vor dem ersten Eintrag beginnt die linke Spalte, danach gilt die Zugfolge', () => {
-  const zug = (anzahlen, amZug, einstiege = []) => bestimmeZug(anzahlen.map(ausgefüllt => ({ ausgefüllt })), einstiege, amZug)
+test('Vor dem ersten Eintrag beginnt der Startspieler, danach gilt die Zugfolge', () => {
+  const zug = (anzahlen, amZug, einstiege = [], start) => bestimmeZug(anzahlen.map(ausgefüllt => ({ ausgefüllt })), einstiege, amZug, start)
   assert.equal(zug([0, 0, 0], 2), 0)
+  assert.equal(zug([0, 0, 0], 0, [], 2), 2)
+  assert.equal(zug([0, 0, 1], 3, [], 2), 0)
   assert.equal(zug([1, 0, 0], 1), 1)
   assert.equal(zug([1, 1, 1], 3), 0)
   assert.equal(zug([1, 2, 2], 0), 0)
   assert.equal(zug([1, 1, 0], 2, [0, 0, 1]), 2)
   assert.equal(zug([13, 13], 1), -1)
+})
+
+const { startIndex, setzeStart, entferneSpieler } = require('./scores')
+test('Startspieler setzen und beim Entfernen weitergeben', () => {
+  const runde = start => {
+    const liste = ['A', 'B', 'C'].map(name => ({ name }))
+    setzeStart(liste, start)
+    return liste
+  }
+  const nach = (start, j, begonnen) => {
+    const rest = entferneSpieler(runde(start), j, begonnen)
+    return rest[startIndex(rest)].name
+  }
+  assert.equal(startIndex([{}, {}]), 0)
+  assert.equal(startIndex(runde(2)), 2)
+  assert.deepEqual([nach(1, 0, false), nach(1, 2, true)], ['B', 'B'])
+  assert.deepEqual([nach(0, 0, false), nach(1, 1, false), nach(2, 2, false)], ['B', 'C', 'A'])
+  assert.deepEqual([nach(0, 0, true), nach(1, 1, true), nach(2, 2, true)], ['C', 'A', 'B'])
 })
 
 const { verschiebeSpalte } = require('./scores')
@@ -70,7 +90,7 @@ const { leseSpielstand } = require('./scores')
 test('Spielstand lesen, auch ohne Farbe und Zug', () => {
   const scores = [3, 0, ...Array(11).fill(null)]
   const stand = leseSpielstand(JSON.stringify([{ name: 'Maya', scores }, { name: 'Mira', scores, farbe: '#29877b', amZug: true }]))
-  assert.deepEqual(stand.spieler[0], { name: 'Maya', punkte: scores, farbe: undefined, einstieg: 0 })
+  assert.deepEqual(stand.spieler[0], { name: 'Maya', punkte: scores, farbe: undefined, einstieg: 0, beginnt: false })
   assert.equal(stand.spieler[1].farbe, '#29877b')
   assert.equal(stand.amZug, 1)
   assert.equal(leseSpielstand(JSON.stringify([{ name: 'Maya', scores }])).amZug, 0)

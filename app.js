@@ -23,7 +23,7 @@ const save = () => {
     localStorage.setItem(
       key,
       JSON.stringify(
-        spielerListe.map(({ name, punkte, farbe, einstieg }, j) => ({ name, farbe, einstieg, scores: punkte, amZug: j === amZug })),
+        spielerListe.map(({ name, punkte, farbe, einstieg, beginnt }, j) => ({ name, farbe, einstieg, beginnt, scores: punkte, amZug: j === amZug })),
       ),
     )
     $('save').textContent = '✓ Lokal gespeichert'
@@ -86,6 +86,7 @@ const ladeBuch = () => {
     return []
   }
 }
+const stehtImBuch = () => ladeBuch().some(spiel => spiel.id === spielId)
 const speichereBuch = buch => {
   try {
     localStorage.setItem(buchKey, JSON.stringify(buch))
@@ -211,7 +212,7 @@ $('finaleschließen').onclick = () => $('finale').close()
 $('nochmal').onclick = () => {
   $('finale').close()
   // Steht das Spiel im Spielebuch, geht nichts verloren.
-  if (!ladeBuch().some(spiel => spiel.id === spielId)) return $('reset').click()
+  if (!stehtImBuch()) return $('reset').click()
   starteNeuesSpiel()
   render()
 }
@@ -366,7 +367,7 @@ const spaltenmenü = (spieler, j, tabelle) => {
       () => {
         const lief = amZug >= 0
         if (j < amZug) amZug--
-        spielerListe.splice(j, 1)
+        spielerListe = entferneSpieler(spielerListe, j, istBegonnen(spielerListe.map(s => berechneSummen(s.punkte))))
         render()
         if (lief && amZug < 0) führeBuch(lief)
       },
@@ -378,6 +379,8 @@ const spaltenmenü = (spieler, j, tabelle) => {
 $('fertig').onclick = () => $('spalte').close()
 $('spalte').onclose = () => render()
 
+// Wer am Zug ist, wird wie mit dem Stift eingekreist.
+const kreis = '<svg class="kreis" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M62 4C34 -1 3 6 3 26C3 44 30 49 54 48C80 47 98 39 97 23C96 8 72 1 40 7"/></svg>'
 const spaltenkopf = (cell, spieler, j) => {
   const tabelle = cell.closest('table')
   const griff = button(spieler.name, () => spaltenmenü(spieler, j, tabelle))
@@ -413,6 +416,10 @@ const spaltenkopf = (cell, spieler, j) => {
     umsortieren(von, j)
   }
   cell.append(griff)
+  if (j === amZug) {
+    cell.insertAdjacentHTML('beforeend', kreis)
+    cell.lastChild.style.setProperty('--zeichen', spieler.name.length)
+  }
 }
 
 const render = () => {
@@ -421,7 +428,7 @@ const render = () => {
   const fokus = document.activeElement?.id
   const summen = spielerListe.map(spieler => berechneSummen(spieler.punkte))
   board.replaceChildren()
-  amZug = bestimmeZug(summen, spielerListe.map(spieler => spieler.einstieg), amZug)
+  amZug = bestimmeZug(summen, spielerListe.map(spieler => spieler.einstieg), amZug, startIndex(spielerListe))
   document.querySelector('main').style.setProperty('--zug', spielerListe[amZug]?.farbe || 'var(--akzent)')
   save()
   const row = (label, style, fill) => {
@@ -513,13 +520,15 @@ const updateStatus = () => {
   fortschritt.max = kategorien.length * spielerListe.length
   fortschritt.value = summen.reduce((anzahl, stand) => anzahl + stand.ausgefüllt, 0)
   const status = $('status')
+  const vorStart = !istBegonnen(summen)
   $('siegerblatt').hidden = amZug >= 0
+  $('startwechsel').hidden = !vorStart || spielerListe.length < 2
   if (amZug < 0) {
     status.textContent = siegertext(rangliste(spielerListe))
     $('runde').textContent = 'Spielende'
   } else {
     const runde = summen[amZug].ausgefüllt + spielerListe[amZug].einstieg + 1
-    status.textContent = spielerListe[amZug].name + ' ist am Zug'
+    status.textContent = spielerListe[amZug].name + (vorStart ? ' beginnt' : ' ist am Zug')
     $('runde').textContent = runde > kategorien.length ? 'Nachholen' : 'Runde ' + runde + ' / ' + kategorien.length
   }
 }
@@ -544,9 +553,16 @@ $('add').onclick = () => {
   $('board').querySelector('.names td:last-child button').click()
 }
 const starteNeuesSpiel = () => {
+  // Nach einem fertigen Spiel beginnt die nächste Person, nach einem Abbruch noch einmal dieselbe.
+  const start = startIndex(spielerListe) + (amZug < 0 || stehtImBuch())
   amZug = 0
   beginneSpiel()
   spielerListe = spielerListe.map(spieler => erstelleSpieler(spieler.name, spieler.farbe))
+  setzeStart(spielerListe, start % spielerListe.length)
+}
+$('startwechsel').onclick = () => {
+  setzeStart(spielerListe, (startIndex(spielerListe) + 1) % spielerListe.length)
+  render()
 }
 $('reset').onclick = () => {
   nachfragen(
@@ -567,6 +583,7 @@ const haltDisplayWach = async () => {
 document.addEventListener('visibilitychange', haltDisplayWach)
 document.addEventListener('click', haltDisplayWach)
 haltDisplayWach()
+setzeStart(spielerListe, startIndex(spielerListe))
 render()
 try {
   spielId = localStorage.getItem(spielKey)

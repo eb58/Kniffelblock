@@ -140,7 +140,7 @@ const browsertest = (name, ablauf) =>
   })
 
 browsertest('Nur wer am Zug ist, kann eintragen, Korrigieren und Löschen gehen immer', async () => {
-  await prüfe({ status: 'Spieler 1 ist am Zug', frei: [13, 0] })
+  await prüfe({ status: 'Spieler 1 beginnt', frei: [13, 0] })
   await wähle(0, 0, 3)
   await prüfe({ status: 'Spieler 2 ist am Zug', frei: [0, 13], gesamt: [3, 0] })
   await klick('feld-1-0')
@@ -166,11 +166,11 @@ browsertest('Spielstand übersteht das Neuladen', async () => {
 browsertest('Spieler verschieben, auch vor dem ersten Eintrag', async () => {
   await klick('board-name-1')
   await klick('links')
-  await prüfe({ namen: ['Spieler 2', 'Spieler 1'], status: 'Spieler 2 ist am Zug', frei: [13, 0] })
-  await wähle(0, 0, 3)
+  await prüfe({ namen: ['Spieler 2', 'Spieler 1'], status: 'Spieler 1 beginnt', frei: [0, 13] })
+  await wähle(0, 1, 3)
   await klick('board-name-0')
   await klick('rechts')
-  await prüfe({ namen: ['Spieler 1', 'Spieler 2'], status: 'Spieler 1 ist am Zug', frei: [13, 0], gesamt: [0, 3] })
+  await prüfe({ namen: ['Spieler 1', 'Spieler 2'], status: 'Spieler 2 ist am Zug', frei: [0, 13], gesamt: [3, 0] })
 })
 
 browsertest('Spieler mitten im Spiel dazunehmen und entfernen', async () => {
@@ -199,7 +199,7 @@ browsertest('Nach dem letzten Eintrag öffnet sich das Siegerblatt, danach begin
   while (!(await istOffen('finale'))) await new Promise(resolve => setTimeout(resolve, 50))
   await klick('nochmal')
   assert.equal(await istOffen('entscheidung'), false)
-  await prüfe({ namen: ['Maya', 'Erich'], status: 'Maya ist am Zug', gesamt: [0, 0], frei: [13, 0] })
+  await prüfe({ namen: ['Maya', 'Erich'], status: 'Erich beginnt', gesamt: [0, 0], frei: [0, 13] })
 })
 
 browsertest('Farbschema folgt dem Gerät, bis man umschaltet', async () => {
@@ -330,7 +330,7 @@ browsertest('Startet nach dem ersten Besuch auch ohne Netz, mit Netz kommt die a
     await stoppe()
     for (const ziel of [url, url + 'index.html?x=1']) {
       await ladeSeite(ziel)
-      await prüfe({ status: 'Spieler 1 ist am Zug', frei: [13, 0] })
+      await prüfe({ status: 'Spieler 1 beginnt', frei: [13, 0] })
     }
     const fehlt = await send('Runtime.evaluate', {
       expression: `(async () => { const c = await caches.open('kniffelblock'); const f = []; for (const u of ${JSON.stringify(geladen)}) if (!u.endsWith('/sw.js') && !(await c.match(u))) f.push(u); return f })()`,
@@ -341,4 +341,30 @@ browsertest('Startet nach dem ersten Besuch auch ohne Netz, mit Netz kommt die a
   } finally {
     if (server.listening) await stoppe()
   }
+})
+
+browsertest('Startspieler bestimmen, nach fertigem Spiel reihum wechseln', async () => {
+  const wechselSichtbar = () => inSeite(() => !document.getElementById('startwechsel').hidden)
+  const neuesSpiel = async () => {
+    await klick('reset')
+    await klick('ausführen')
+  }
+  await klick('startwechsel')
+  await prüfe({ status: 'Spieler 2 beginnt', frei: [0, 13] })
+  await ladeSeite()
+  await prüfe({ status: 'Spieler 2 beginnt', frei: [0, 13] })
+  await wähle(0, 1, 3)
+  assert.equal(await wechselSichtbar(), false)
+  await prüfe({ status: 'Spieler 1 ist am Zug', frei: [13, 0] })
+  await neuesSpiel()
+  await prüfe({ status: 'Spieler 2 beginnt', frei: [0, 13] })
+  await klick('startwechsel')
+  await prüfe({ status: 'Spieler 1 beginnt', frei: [13, 0] })
+  await ladeSpielstand(['Maya', 'Erich', 'Jo'].map((name, j) => ({ name, scores: Array(13).fill(0), beginnt: j === 2 })))
+  await neuesSpiel()
+  await prüfe({ status: 'Maya beginnt', frei: [13, 0, 0] })
+  await klick('board-name-0')
+  await klick('entfernen')
+  await klick('ausführen')
+  await prüfe({ namen: ['Erich', 'Jo'], status: 'Erich beginnt' })
 })
