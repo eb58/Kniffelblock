@@ -44,7 +44,9 @@ Ein Kniffel und der Bonus werden kurz animiert. Wer im Betriebssystem reduzierte
 
 ## Anzeige
 
-Der Block folgt dem hellen oder dunklen Farbschema des Geräts. Auf schmalen Bildschirmen bleibt das Gesamtergebnis beim Scrollen am unteren Rand sichtbar.
+Der Block folgt dem hellen oder dunklen Farbschema des Geräts. Mit dem Mond- oder Sonnensymbol oben schaltet ihr um. Die Wahl bleibt im Browser gespeichert. Schaltet ihr zurück auf das Schema des Geräts, folgt der Block wieder dem Gerät.
+
+Auf schmalen Bildschirmen bleibt das Gesamtergebnis beim Scrollen am unteren Rand sichtbar.
 
 Solange der Block im Vordergrund geöffnet ist, bleibt das Display an. Das braucht einen aktuellen Browser (auf dem iPhone ab iOS 16.4) und kann im Energiesparmodus ausbleiben.
 
@@ -56,7 +58,7 @@ Der Block speichert nach jeder Änderung automatisch im aktuellen Browser auf di
 
 ## Entwicklung
 
-Die Oberfläche besteht aus [index.html](index.html), [style.css](style.css) und [app.js](app.js). Die Berechnung der Punkte und die Rundensperre liegen in [scores.js](scores.js) und lassen sich unabhängig vom Browser testen.
+Die Oberfläche besteht aus [index.html](index.html), [style.css](style.css) und [app.js](app.js). Die Berechnung der Punkte und die Rundensperre liegen in [scores.js](scores.js) und lassen sich unabhängig vom Browser testen. [farbschema.js](farbschema.js) wählt das Farbschema, bevor die Seite gezeichnet wird.
 
 Die Handschrift ist [Caveat](https://github.com/googlefonts/caveat) und liegt unter [fonts](fonts) lokal bei ([Lizenz](fonts/OFL.txt)).
 

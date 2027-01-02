@@ -200,3 +200,20 @@ browsertest('Nach dem letzten Eintrag öffnet sich das Siegerblatt, danach begin
   await klick('ausführen')
   await prüfe({ namen: ['Maya', 'Erich'], status: 'Maya ist am Zug', gesamt: [0, 0], frei: [13, 0] })
 })
+
+browsertest('Farbschema folgt dem Gerät, bis man umschaltet', async () => {
+  const gerät = value => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value }] })
+  const schema = () =>
+    inSeite(() => [document.documentElement.dataset.farbschema, localStorage.getItem('kniffelblock.farbschema'), getComputedStyle(document.documentElement).colorScheme])
+  await gerät('light')
+  await ladeSeite()
+  assert.deepEqual(await schema(), ['light', null, 'light'])
+  await klick('farbschema')
+  await ladeSeite()
+  assert.deepEqual(await schema(), ['dark', 'dark', 'dark'])
+  await klick('farbschema')
+  assert.deepEqual(await schema(), ['light', null, 'light'])
+  await gerät('dark')
+  await ladeSeite()
+  assert.deepEqual(await schema(), ['dark', null, 'dark'])
+})

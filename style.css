@@ -1,9 +1,7 @@
 ﻿@font-face{font-family:Handschrift;src:url(fonts/caveat.woff2) format('woff2');font-weight:700}
-:root{color-scheme:light dark;--tintenanteil:66%;--tintenton:#0b302d;--text:#164541;--leise:#51665d;--grund:#fff5e3;--punkte:#d697512b;--papier:#fffefa;--kopf:#ffebca;--linie:#eee7dc;--rand:#ead5b6;--kante:#f9e6c6;--summe:#e2f6ef;--akzent:#096962;--fortschritt:#096962;--spur:#f0ddbd;--rot:#b83c21;--marke:#ffe5d4;--hover:#ffdb99;--leer:#99ada6;--sperre:#fff9f0;--schraffur:#f5eadc;--sperrtext:#bbafa2;--ziel:#d7ede2;--beliebig:#b9b6a5;--knopfrand:#16454150}
-@media(prefers-color-scheme:dark){
-  :root{--tintenanteil:68%;--tintenton:#fff;--text:#f0e6d2;--leise:#a9bab0;--grund:#10211f;--punkte:#ffffff12;--papier:#1a312e;--kopf:#2d4239;--linie:#2b4540;--rand:#36524c;--kante:#0b1917;--summe:#20423c;--akzent:#0b6f67;--fortschritt:#55b8a9;--spur:#3a524c;--rot:#ff9478;--marke:#4b3029;--hover:#3b574f;--leer:#78918a;--sperre:#172b28;--schraffur:#26403b;--sperrtext:#5b736d;--ziel:#2b5a50;--beliebig:#6d837b;--knopfrand:#f0e6d245}
-  .brand svg>g:first-child{stroke:var(--text)}
-}
+:root{color-scheme:light;--tintenanteil:66%;--tintenton:#0b302d;--text:#164541;--leise:#51665d;--grund:#fff5e3;--punkte:#d697512b;--papier:#fffefa;--kopf:#ffebca;--linie:#eee7dc;--rand:#ead5b6;--kante:#f9e6c6;--summe:#e2f6ef;--akzent:#096962;--fortschritt:#096962;--spur:#f0ddbd;--rot:#b83c21;--marke:#ffe5d4;--hover:#ffdb99;--leer:#99ada6;--sperre:#fff9f0;--schraffur:#f5eadc;--sperrtext:#bbafa2;--ziel:#d7ede2;--beliebig:#b9b6a5;--knopfrand:#16454150}
+:root[data-farbschema=dark]{color-scheme:dark;--tintenanteil:68%;--tintenton:#fff;--text:#f0e6d2;--leise:#a9bab0;--grund:#10211f;--punkte:#ffffff12;--papier:#1a312e;--kopf:#2d4239;--linie:#2b4540;--rand:#36524c;--kante:#0b1917;--summe:#20423c;--akzent:#0b6f67;--fortschritt:#55b8a9;--spur:#3a524c;--rot:#ff9478;--marke:#4b3029;--hover:#3b574f;--leer:#78918a;--sperre:#172b28;--schraffur:#26403b;--sperrtext:#5b736d;--ziel:#2b5a50;--beliebig:#6d837b;--knopfrand:#f0e6d245}
+[data-farbschema=dark] .brand svg>g:first-child{stroke:var(--text)}
 *{box-sizing:border-box}
 body{margin:0;color:var(--text);font:16px 'Segoe UI',sans-serif;background:radial-gradient(var(--punkte) .8px,transparent 1px) 0 0/14px 14px,var(--grund)}
 main{--spalte:98px;--kategorie:220px;--breite:calc(var(--kategorie) + var(--spieler,2)*var(--spalte));width:min(1300px,94%);margin:4vh auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(440px,var(--breite) + 2px)),1fr));gap:20px}
@@ -16,6 +14,9 @@ h1,h2,.names th,.total th{font:bold italic 64px Georgia;letter-spacing:-.065em;m
 button,input{font:inherit;font-weight:600;color:inherit;background:transparent;border:0}
 button{cursor:pointer;padding:12px 19px;border:1px solid var(--knopfrand);border-radius:12px}
 #reset{border-color:transparent}
+#farbschema{display:flex;align-items:center;justify-content:center;padding:12px;border-color:transparent}
+#farbschema svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[data-farbschema=dark] .mond,[data-farbschema=light] .sonne{display:none}
 .selected{background:var(--akzent);color:white}
 button:hover{background:var(--hover);color:var(--text)}
 button:disabled{opacity:.45}
@@ -74,6 +75,7 @@ h1{font-size:44px}.brand svg{width:68px}
 main{margin:16px auto;gap:14px;--kategorie:160px;--spalte:58px}
 header,.spielbereich>footer{flex-direction:column}
 nav{width:100%}nav button{flex:1;padding:10px 4px;font-size:14px}
+nav #farbschema{flex:none;width:44px;align-self:stretch}
 th{padding:0 8px;font-size:13px}
 .name{font-size:22px;padding:0 3px}
 .score button{font-size:30px}

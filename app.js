@@ -364,6 +364,8 @@ const sheets = [...document.querySelectorAll('.sheet')]
 for (const sheet of sheets) sheet.onscroll = () => {
   for (const andere of sheets) if (andere.scrollWidth === sheet.scrollWidth) andere.scrollLeft = sheet.scrollLeft
 }
+$('farbschema').onclick = wechsleFarbschema
+zeigeFarbschema()
 $('add').onclick = () => {
   const frei = colors.find(farbe => !spielerListe.some(spieler => spieler.farbe === farbe))
   const farbe = frei ?? colors[spielerListe.length % colors.length]
