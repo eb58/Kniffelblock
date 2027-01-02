@@ -14,8 +14,8 @@ h1,h2,.names th,.total th{font:bold italic 64px Georgia;letter-spacing:-.065em;m
 button,input{font:inherit;font-weight:600;color:inherit;background:transparent;border:0}
 button{cursor:pointer;padding:12px 19px;border:1px solid var(--knopfrand);border-radius:12px}
 #reset{border-color:transparent}
-#farbschema{display:flex;align-items:center;justify-content:center;padding:12px;border-color:transparent}
-#farbschema svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#farbschema,#buchöffnen{display:flex;align-items:center;justify-content:center;padding:12px;border-color:transparent}
+#farbschema svg,#buchöffnen svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 [data-farbschema=dark] .mond,[data-farbschema=light] .sonne{display:none}
 .selected{background:var(--akzent);color:white}
 button:hover{background:var(--hover);color:var(--text)}
@@ -78,7 +78,7 @@ h1{font-size:44px}.brand svg{width:68px}
 main{margin:16px auto;gap:14px;--kategorie:160px;--spalte:58px}
 header,.spielbereich>footer{flex-direction:column}
 nav{width:100%}nav button{flex:1;padding:10px 4px;font-size:14px}
-nav #farbschema{flex:none;width:44px;align-self:stretch}
+nav #farbschema,nav #buchöffnen{flex:none;width:44px;align-self:stretch}
 th{padding:0 8px;font-size:13px}
 .name{font-size:22px;padding:0 3px}
 .score button{font-size:30px}
@@ -204,4 +204,41 @@ progress::-moz-progress-bar{background:#e75837}
 }
 @media(max-width:440px){
   main:has(#board .names td:nth-of-type(4)) .total td{font-size:21px}
+}
+#buch{width:min(560px,96vw);max-height:92dvh;padding:28px 0;box-shadow:0 6px var(--kante),0 24px 60px #102e2944}
+#buch[open]{display:flex;flex-direction:column;gap:16px}
+#buch header,#buch>footer{flex-direction:row;padding:0 28px}
+#buch>footer{justify-content:flex-end;font-size:15px}
+#buchschließen{background:var(--akzent);color:white}
+#spielezahl{color:var(--leise);white-space:nowrap}
+#seiten{overflow-y:auto;padding:0 28px;outline:none}
+#seiten ul,#seiten ol,#seiten dl{list-style:none;margin:0;padding:0}
+.leer{margin:0;line-height:1.5;color:var(--leise)}
+.strichliste li{display:flex;align-items:center;gap:14px;padding:6px 0;color:var(--tinte)}
+.strichliste strong{width:32%;font:700 30px/1.1 Handschrift,cursive;overflow-wrap:anywhere}
+.strichliste small,.rekordliste small,.spiele time{font-size:13px;color:var(--leise);white-space:nowrap}
+.striche{flex:1;display:flex;flex-wrap:wrap;gap:6px 9px}
+.striche svg{width:32px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+#seiten .rekordliste{display:grid;grid-template-columns:auto 1fr;margin:16px 0;padding:10px 16px;border-radius:14px;background:var(--kopf)}
+.rekordliste dt,.rekordliste dd{margin:0;padding:6px 0;align-self:baseline}
+.rekordliste dd{display:flex;align-items:baseline;justify-content:flex-end;gap:10px;min-width:0;padding-left:14px}
+.rekordliste span{font:700 25px/1 Handschrift,cursive;overflow-wrap:anywhere;text-align:right}
+.rekordliste b{font:bold 21px Georgia;font-variant-numeric:lining-nums}
+.rekordliste small{min-width:54px;text-align:right}
+.spiele li{display:flex;align-items:baseline;gap:12px;padding:5px 0;border-bottom:1px solid var(--linie)}
+.spiele time{flex:none;min-width:54px}
+.ergebnisse{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:2px 16px;font:700 24px/1.2 Handschrift,cursive;overflow-wrap:anywhere}
+.ergebnisse span{color:var(--tinte)}
+.spiele button{padding:4px 12px;border-color:transparent;color:var(--leise);font-size:20px}
+.rekord{margin-left:8px}
+#finale footer{flex-wrap:wrap}
+@media(max-width:640px){
+  #buch{padding:20px 0}
+  #buch header,#buch>footer,#seiten{padding-inline:16px}
+  #seiten .rekordliste{padding:8px 12px}
+  .rekordliste dt{font-size:14px}
+  .rekordliste dd{flex-wrap:wrap;gap:2px 8px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .rekord{animation:stempeln .4s calc(var(--finalzeit) + .9s) cubic-bezier(.3,0,.6,1) backwards}
 }

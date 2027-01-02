@@ -42,6 +42,17 @@ Sind alle 13 Kategorien pro Person ausgefüllt, öffnet sich das Siegerblatt mit
 
 Ein Kniffel und der Bonus werden kurz animiert. Wer im Betriebssystem reduzierte Bewegung eingestellt hat, sieht keine Animationen.
 
+## Spielebuch
+
+Jedes fertige Spiel kommt von selbst ins Spielebuch. Ihr öffnet es über das Buchsymbol oben oder auf dem Siegerblatt. Es zeigt die Siege als Strichliste, das höchste Ergebnis, den knappsten Sieg, die meisten Kniffel aus allen Spielen und darunter jedes einzelne Spiel. Übertrifft ein Spiel das höchste Ergebnis oder den knappsten Sieg, gibt es auf dem Siegerblatt den Stempel **Rekord!**.
+
+- Personen werden am Namen erkannt. Schreibt ihn also immer gleich und ändert ihn vor dem Spielende.
+- Korrigiert ihr nach dem Spielende noch Punkte, ändert sich der Eintrag mit.
+- Spiele allein zählen nicht als Sieg, aber für die anderen Rekorde. Bei Gleichstand bekommen alle Ersten einen Sieg.
+- Mit **×** löscht ihr ein einzelnes Spiel, zum Beispiel eine Testrunde.
+
+Das Spielebuch liegt wie der Spielstand nur im aktuellen Browser auf diesem Gerät und geht mit den Browserdaten verloren.
+
 ## Anzeige
 
 Der Block folgt dem hellen oder dunklen Farbschema des Geräts. Mit dem Mond- oder Sonnensymbol oben schaltet ihr um. Die Wahl bleibt im Browser gespeichert. Schaltet ihr zurück auf das Schema des Geräts, folgt der Block wieder dem Gerät.
@@ -54,15 +65,15 @@ Solange der Block im Vordergrund geöffnet ist, bleibt das Display an. Das brauc
 
 Der Block speichert nach jeder Änderung automatisch im aktuellen Browser auf diesem Gerät. Öffnet den Block zum Weiterspielen im selben Browserprofil über denselben Link oder dieselbe Datei. Die Online-Fassung und die heruntergeladene Datei haben getrennte Spielstände. Beim Löschen der Browserdaten kann der Spielstand verloren gehen. Ist ein Spielstand beschädigt, beginnt ein neues Spiel und die unlesbaren Daten bleiben im Browserspeicher unter `kniffelblock.v1.defekt` erhalten.
 
-**Neues Spiel** setzt nach Bestätigung alle Punkte zurück und behält die Namen bei.
+**Neues Spiel** setzt nach Bestätigung alle Punkte zurück und behält die Namen und das Spielebuch bei.
 
 ## Entwicklung
 
-Die Oberfläche besteht aus [index.html](index.html), [style.css](style.css) und [app.js](app.js). Die Berechnung der Punkte und die Rundensperre liegen in [scores.js](scores.js) und lassen sich unabhängig vom Browser testen. [farbschema.js](farbschema.js) wählt das Farbschema, bevor die Seite gezeichnet wird.
+Die Oberfläche besteht aus [index.html](index.html), [style.css](style.css) und [app.js](app.js). Die Berechnung der Punkte und die Rundensperre liegen in [scores.js](scores.js) und lassen sich unabhängig vom Browser testen. Das gilt auch für die Auswertung des Spielebuchs in [spielebuch.js](spielebuch.js). [farbschema.js](farbschema.js) wählt das Farbschema, bevor die Seite gezeichnet wird.
 
 Die Handschrift ist [Caveat](https://github.com/googlefonts/caveat) und liegt unter [fonts](fonts) lokal bei ([Lizenz](fonts/OFL.txt)).
 
-Die Tests laufen mit Node.js ab Version 22 und brauchen keine weiteren Pakete. [scores.test.js](scores.test.js) prüft die Spielregeln, [app.test.js](app.test.js) spielt die wichtigsten Abläufe im installierten Chrome oder Edge durch. Liegt der Browser an einem ungewöhnlichen Ort, gebt den Pfad in der Umgebungsvariable `CHROME_PATH` an. Ohne Browser werden diese Abläufe übersprungen. Führt im Projektordner diesen Befehl aus.
+Die Tests laufen mit Node.js ab Version 22 und brauchen keine weiteren Pakete. [scores.test.js](scores.test.js) prüft die Spielregeln, [spielebuch.test.js](spielebuch.test.js) das Spielebuch, [app.test.js](app.test.js) spielt die wichtigsten Abläufe im installierten Chrome oder Edge durch. Liegt der Browser an einem ungewöhnlichen Ort, gebt den Pfad in der Umgebungsvariable `CHROME_PATH` an. Ohne Browser werden diese Abläufe übersprungen. Führt im Projektordner diesen Befehl aus.
 
 ```sh
 node --test

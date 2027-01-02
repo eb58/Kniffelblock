@@ -37,6 +37,12 @@ const button = (label, action) => {
   b.onclick = action
   return b
 }
+const element = (tag, klasse, text = '') => {
+  const el = document.createElement(tag)
+  el.className = klasse
+  el.textContent = text
+  return el
+}
 // 0 steht für einen beliebigen Würfel ohne Augen.
 const würfelbilder = [
   ...[1, 2, 3, 4, 5, 6].map(augen => [augen, 0, 0, 0, 0]),
@@ -56,15 +62,50 @@ const zeichneWürfel = augen => {
   return `<svg viewBox="0 0 24 24"${augen ? '' : ' class="beliebig"'}><rect x="1" y="1" width="22" height="22" rx="5"/>${punkte.join('')}</svg>`
 }
 const KNIFFEL = 11
-const erstelleStempel = () => {
-  const stempel = document.createElement('span')
-  stempel.className = 'stempel'
-  stempel.textContent = '+35'
-  return stempel
-}
+const erstelleStempel = (text = '+35') => element('span', 'stempel', text)
 $('auftritt').querySelector('.wurf').innerHTML = würfelbilder[KNIFFEL].map(zeichneWürfel).join('')
 const strich = '<svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d="M10 37C31 33 62 22 91 11"/></svg>'
 
+const buchKey = 'kniffelblock.spielebuch'
+const spielKey = 'kniffelblock.spiel'
+// Kennung des laufenden Spiels. Leer, wenn es aus dem Spielebuch gelöscht wurde.
+let spielId = null
+const beginneSpiel = (id = new Date().toISOString()) => {
+  spielId = id
+  try {
+    localStorage.setItem(spielKey, id)
+  } catch {}
+}
+const ladeBuch = () => {
+  try {
+    const text = localStorage.getItem(buchKey)
+    const { buch, vollständig } = leseBuch(text)
+    if (!vollständig) localStorage.setItem(buchKey + '.defekt', text)
+    return buch
+  } catch {
+    return []
+  }
+}
+const speichereBuch = buch => {
+  try {
+    localStorage.setItem(buchKey, JSON.stringify(buch))
+  } catch {
+    $('save').textContent = 'Das Spielebuch konnte nicht gespeichert werden.'
+  }
+}
+// lief: ob das Spiel vor der Änderung noch lief. Umbenennen oder Dazukommen nach dem Ende ändert das Buch nicht.
+const führeBuch = lief => {
+  if (!spielId) return
+  if (amZug < 0) {
+    const spieler = spielerListe.map(({ name, farbe, punkte }) => ({
+      name,
+      farbe,
+      gesamt: berechneSummen(punkte).gesamt,
+      kniffel: punkte[KNIFFEL] > 0,
+    }))
+    speichereBuch(trageSpielEin(ladeBuch(), { id: spielId, datum: new Date().toISOString(), spieler }))
+  } else if (!lief) speichereBuch(streicheSpiel(ladeBuch(), spielId))
+}
 const haken = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5.5 5.5L20 6"/></svg>'
 
 const öffneAuswahl = (spieler, i) => {
@@ -81,6 +122,7 @@ const öffneAuswahl = (spieler, i) => {
     spieler.punkte[i] = v
     $('picker').close()
     render()
+    führeBuch(lief)
     if (v != null) $('feld-' + i + '-' + index).classList.add('frisch')
     if (!hatteBonus) $('bonus-' + index)?.classList.add('gestempelt')
     if (kniffel) {
@@ -132,12 +174,7 @@ const wurfbild = (i, punkte) =>
 const öffneFinale = () => {
   if (amZug >= 0 || document.querySelector('dialog[open]')) return
   const liste = rangliste(spielerListe)
-  const element = (tag, klasse, text = '') => {
-    const el = document.createElement(tag)
-    el.className = klasse
-    el.textContent = text
-    return el
-  }
+  const rekorde = neueRekorde(ladeBuch(), spielId)
   $('sieger').textContent = siegertext(liste)
   $('sieger').style.setProperty('--farbe', liste[0].spieler.farbe)
   $('finale').style.setProperty('--takt', Math.min(0.24, 1.2 / liste.length) + 's')
@@ -150,6 +187,12 @@ const öffneFinale = () => {
       const person = element('div', 'person')
       person.append(element('strong', '', spieler.name))
       if (bonus) person.append(erstelleStempel())
+      const gefallen = rang > 1 ? [] : [rekorde.höchstes && 'höchstes Ergebnis', rekorde.knappster && 'knappster Sieg'].filter(Boolean)
+      if (gefallen.length) {
+        const stempel = erstelleStempel('Rekord!')
+        stempel.classList.add('rekord')
+        person.append(stempel, element('small', '', 'Neuer Rekord: ' + gefallen.join(' und ')))
+      }
       if (besterWurf >= 0) {
         const punkte = spieler.punkte[besterWurf]
         const bild = element('span', 'wurf')
@@ -169,6 +212,81 @@ $('nochmal').onclick = () => {
   $('finale').close()
   $('reset').click()
 }
+
+// Je fünf Siege ein Bündel, der fünfte Strich geht quer.
+const zeichneStriche = anzahl =>
+  Array.from({ length: Math.ceil(anzahl / 5) }, (_, k) => {
+    const striche = ['M5 4L4 25', 'M12 3L12 24', 'M19 5L18 26', 'M26 3L26 24', 'M1 21L31 8'].slice(0, anzahl - k * 5)
+    return `<svg viewBox="0 0 32 28" aria-hidden="true"><path d="${striche.join('')}"/></svg>`
+  }).join('')
+const formatiereDatum = text => {
+  const datum = new Date(text)
+  const jahr = datum.getFullYear() === new Date().getFullYear() ? undefined : 'numeric'
+  return datum.toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: jahr })
+}
+const zeichneBuch = () => {
+  const buch = ladeBuch()
+  const { siege, höchstes, knappster, kniffel } = werteBuchAus(buch)
+  const zahl = (n, einzahl, mehrzahl) => n + ' ' + (n === 1 ? einzahl : mehrzahl)
+  $('spielezahl').textContent = buch.length ? zahl(buch.length, 'Spiel', 'Spiele') : ''
+  if (!buch.length) return $('seiten').replaceChildren(element('p', 'leer', 'Noch leer. Das erste fertige Spiel steht hier von selbst.'))
+  const strichliste = element('ul', 'strichliste')
+  strichliste.append(
+    ...siege.map(({ name, farbe, siege }) => {
+      const zeile = element('li', 'tinte')
+      zeile.style.setProperty('--farbe', farbe)
+      const striche = element('span', 'striche')
+      striche.innerHTML = zeichneStriche(siege)
+      zeile.append(element('strong', '', name), striche, element('small', '', zahl(siege, 'Sieg', 'Siege')))
+      return zeile
+    }),
+  )
+  const rekordliste = element('dl', 'rekordliste')
+  const rekord = (titel, eintrag, vorsatz = '') => {
+    if (!eintrag) return
+    const wert = element('dd', '')
+    wert.append(element('span', '', eintrag.name), element('b', '', vorsatz + eintrag.wert))
+    if (eintrag.datum) wert.append(element('small', '', formatiereDatum(eintrag.datum)))
+    rekordliste.append(element('dt', '', titel), wert)
+  }
+  rekord('Höchstes Ergebnis', höchstes)
+  rekord('Knappster Sieg', knappster, '+')
+  rekord('Meiste Kniffel', kniffel)
+  const spiele = element('ol', 'spiele')
+  spiele.append(
+    ...buch.toReversed().map(({ id, datum, spieler }) => {
+      const zeile = element('li', '')
+      const ergebnisse = element('div', 'ergebnisse')
+      ergebnisse.append(
+        ...spieler.toSorted((a, b) => b.gesamt - a.gesamt).map(({ name, farbe, gesamt }) => {
+          const person = element('span', 'tinte', name + ' ' + gesamt)
+          person.style.setProperty('--farbe', farbe)
+          return person
+        }),
+      )
+      const löschen = button('×', () =>
+        nachfragen('Spiel löschen?', 'Das Spiel vom ' + formatiereDatum(datum) + ' verschwindet aus dem Spielebuch und zählt nicht mehr mit.', 'Löschen', () => {
+          speichereBuch(streicheSpiel(ladeBuch(), id))
+          if (id === spielId) beginneSpiel('')
+          zeichneBuch()
+          $('seiten').focus()
+        }),
+      )
+      löschen.setAttribute('aria-label', 'Spiel vom ' + formatiereDatum(datum) + ' löschen')
+      zeile.append(element('time', '', formatiereDatum(datum)), ergebnisse, löschen)
+      return zeile
+    }),
+  )
+  $('seiten').replaceChildren(strichliste, rekordliste, spiele)
+}
+const öffneBuch = () => {
+  zeichneBuch()
+  $('buch').showModal()
+  $('seiten').scrollTop = 0
+}
+$('buchöffnen').onclick = öffneBuch
+$('finalebuch').onclick = öffneBuch
+$('buchschließen').onclick = () => $('buch').close()
 
 const umsortieren = (von, nach) => {
   if (von === nach) return
@@ -210,8 +328,11 @@ const spaltenmenü = (spieler, j, tabelle) => {
       'Alle Einträge von ' + spieler.name + ' gehen verloren. Die anderen spielen weiter.',
       'Entfernen',
       () => {
+        const lief = amZug >= 0
         if (j < amZug) amZug--
         spielerListe.splice(j, 1)
+        render()
+        if (lief && amZug < 0) führeBuch(lief)
       },
     )
   }
@@ -393,6 +514,7 @@ $('reset').onclick = () => {
     'Neu starten',
     () => {
       amZug = 0
+      beginneSpiel()
       spielerListe = spielerListe.map(spieler => erstelleSpieler(spieler.name, spieler.farbe))
     },
   )
@@ -409,4 +531,11 @@ document.addEventListener('visibilitychange', haltDisplayWach)
 document.addEventListener('click', haltDisplayWach)
 haltDisplayWach()
 render()
+try {
+  spielId = localStorage.getItem(spielKey)
+} catch {}
+if (spielId === null) {
+  beginneSpiel()
+  if (amZug < 0) führeBuch(false)
+}
 if (ladehinweis) $('save').textContent = ladehinweis

@@ -20,11 +20,11 @@
 ## Projektwissen
 
 - Statische Browser-App ohne Build. index.html direkt öffnen.
-- Spiellogik ohne DOM in scores.js halten. app.js verwaltet Oberfläche und lokalen Spielstand. Beim Ändern der Datenstruktur vorhandene Spielstände berücksichtigen.
+- Spiellogik ohne DOM in scores.js halten, Auswertung des Spielebuchs in spielebuch.js. app.js verwaltet Oberfläche und lokalen Spielstand. Beim Ändern der Datenstruktur vorhandene Spielstände berücksichtigen.
 
 ## Prüfen
 
-- node --test für die Fachlogik (scores.test.js) und die Abläufe im Browser (app.test.js, braucht Chrome oder Edge).
+- node --test für die Fachlogik (scores.test.js, spielebuch.test.js) und die Abläufe im Browser (app.test.js, braucht Chrome oder Edge).
 - Änderungen an der Oberfläche breit und schmal (≤ 640 px) im Browser prüfen. Punkte eintragen, streichen, korrigieren und die Summen kontrollieren.
 
 - Für Rückfragen und Meldungen eigene Oberflächen im Stil des Kniffelblocks verwenden. Keine Browserdialoge mit alert, confirm oder prompt.
