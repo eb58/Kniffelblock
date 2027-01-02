@@ -9,13 +9,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#fff5e3">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bauhaus.css">
 <script src="farbschema.js"></script>
 </head>
 <body>
 <main>
 <div class="spielbereich">
 <header>
-<div class="brand"><svg viewBox="0 0 120 100" aria-hidden="true">
+<div class="brand"><svg class="formen" viewBox="0 0 72 72" aria-hidden="true"><path fill="#c92e20" d="M0 0H36V36H0Z"/><circle cx="54" cy="18" r="18" fill="#1f4f9c"/><path fill="#e5ac00" d="M0 72 18 36 36 72Z"/><path fill="var(--text)" d="M36 72V36A36 36 0 0 1 72 72Z"/></svg><svg class="würfel" viewBox="0 0 120 100" aria-hidden="true">
 <g stroke="#183d37" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
 <path d="M5 45l13 3M12 25l12 9M30 13l4 10M89 76l11 8M96 62l15 2" fill="none"/>
 <g transform="rotate(-16 60 50)">
@@ -27,7 +28,7 @@
 <circle cx="36" cy="42" r="5"/><circle cx="65" cy="42" r="5"/><circle cx="50" cy="56" r="5"/><circle cx="36" cy="70" r="5"/><circle cx="65" cy="70" r="5"/>
 <ellipse cx="60" cy="20" rx="7" ry="3"/><ellipse cx="89" cy="37" rx="4" ry="6"/><ellipse cx="89" cy="59" rx="4" ry="6"/></g></svg>
 <h1>Kniffelblock</h1></div>
-<nav><button id="add">＋ Spieler</button><button id="reset">↻ &nbsp;Neues Spiel</button><button id="buchöffnen" title="Spielebuch" aria-label="Spielebuch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 4.8 7 4.3 3 4.5v14c4-.2 7 .3 9 2 2-1.7 5-2.2 9-2v-14c-4-.2-7 .3-9 2ZM12 6.5v14"/></svg></button><button id="farbschema"><svg viewBox="0 0 24 24" aria-hidden="true">
+<nav><button id="add">＋ Spieler</button><button id="reset">↻ &nbsp;Neues Spiel</button><button id="buchöffnen" title="Spielebuch" aria-label="Spielebuch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 4.8 7 4.3 3 4.5v14c4-.2 7 .3 9 2 2-1.7 5-2.2 9-2v-14c-4-.2-7 .3-9 2ZM12 6.5v14"/></svg></button><button id="stil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7.5v7.5H3ZM12 13.5l4.5 7.5h-9Z"/><circle cx="17.5" cy="6.8" r="3.8"/></svg></button><button id="farbschema"><svg viewBox="0 0 24 24" aria-hidden="true">
 <path class="mond" d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/>
 <g class="sonne"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button></nav>
 </header>

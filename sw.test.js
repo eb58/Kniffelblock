@@ -11,7 +11,7 @@ test('Alle Dateien der Seite liegen für den Start ohne Netz bereit', () => {
   for (const name of dateien) assert.ok(existsSync(path.join(__dirname, name)), name + ' fehlt')
   const gebraucht = [
     ...[...lies('index.html').matchAll(/<(?:link|script)[^>]* (?:href|src)="([^"]+)"/g)].map(([, name]) => name),
-    ...[...lies('style.css').matchAll(/url\((fonts[^)]+)\)/g)].map(([, name]) => name),
+    ...[...(lies('style.css') + lies('bauhaus.css')).matchAll(/url\((fonts[^)]+)\)/g)].map(([, name]) => name),
     ...JSON.parse(lies('manifest.webmanifest')).icons.map(({ src }) => src),
   ]
   assert.ok(gebraucht.length > 8)

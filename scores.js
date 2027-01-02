@@ -88,6 +88,8 @@ const verschiebeSpalte = (liste, von, nach) => {
   neu.splice(nach, 0, spieler)
   return neu
 }
+// Dreht die Reihe, bis die Spalte start links steht. Die Reihenfolge am Tisch bleibt gleich.
+const rotiereSpalten = (liste, start) => [...liste.slice(start), ...liste.slice(0, start)]
 
 // Liefert null, wenn der gespeicherte Text kein vollständiger Spielstand ist.
 const leseSpielstand = text => {
@@ -111,4 +113,4 @@ const leseSpielstand = text => {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { kategorien, auswahlwerte, berechneSummen, rangliste, gespielteRunden, rundenstand, freierName, nächsterZug, istBegonnen, bestimmeZug, startIndex, setzeStart, entferneSpieler, verschiebeSpalte, leseSpielstand }
+if (typeof module !== 'undefined') module.exports = { kategorien, auswahlwerte, berechneSummen, rangliste, gespielteRunden, rundenstand, freierName, nächsterZug, istBegonnen, bestimmeZug, startIndex, setzeStart, entferneSpieler, verschiebeSpalte, rotiereSpalten, leseSpielstand }

@@ -76,7 +76,12 @@ test('Startspieler setzen und beim Entfernen weitergeben', () => {
   assert.deepEqual([nach(0, 0, true), nach(1, 1, true), nach(2, 2, true)], ['C', 'A', 'B'])
 })
 
-const { verschiebeSpalte } = require('./scores')
+const { verschiebeSpalte, rotiereSpalten } = require('./scores')
+test('Spalten drehen, ohne die Reihenfolge am Tisch zu ändern', () => {
+  const liste = ['Maya', 'Max', 'Mira', 'Julius']
+  assert.deepEqual(rotiereSpalten(liste, 1), ['Max', 'Mira', 'Julius', 'Maya'])
+  assert.deepEqual(rotiereSpalten(liste, 0), liste)
+})
 test('Spalte mit Punkten und Farbe in beide Richtungen verschieben', () => {
   const maya = { name: 'Maya', punkte: [2], farbe: 'rot' }
   const liste = [maya, { name: 'Erich' }, { name: 'Mira' }]

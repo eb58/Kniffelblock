@@ -1,6 +1,8 @@
 ﻿const $ = id => document.getElementById(id)
 
 const colors = ['#ed5939', '#29877b', '#e6a233', '#8672b5', '#4886bf']
+// Ein Stil darf die gespeicherte Farbe durch einen eigenen Ton ersetzen.
+const farbton = farbe => `var(--f-${farbe.slice(1).toLowerCase()},${farbe})`
 const erstelleSpieler = (name, farbe, einstieg = 0) => ({ name, farbe, einstieg, punkte: Array(kategorien.length).fill(null) })
 const key = 'kniffelblock.v1'
 let spielerListe = [erstelleSpieler('Spieler 1', colors[0]), erstelleSpieler('Spieler 2', colors[1])]
@@ -127,7 +129,7 @@ const öffneAuswahl = (spieler, i) => {
     if (v != null) $('feld-' + i + '-' + index).classList.add('frisch')
     if (!hatteBonus) $('bonus-' + index)?.classList.add('gestempelt')
     if (kniffel) {
-      $('auftritt').style.setProperty('--farbe', spieler.farbe)
+      $('auftritt').style.setProperty('--farbe', farbton(spieler.farbe))
       $('auftritt').hidden = false
       setTimeout(() => ($('auftritt').hidden = true), 2200)
     }
@@ -177,13 +179,13 @@ const öffneFinale = () => {
   const liste = rangliste(spielerListe)
   const rekorde = neueRekorde(ladeBuch(), spielId)
   $('sieger').textContent = siegertext(liste)
-  $('sieger').style.setProperty('--farbe', liste[0].spieler.farbe)
+  $('sieger').style.setProperty('--farbe', farbton(liste[0].spieler.farbe))
   $('finale').style.setProperty('--takt', Math.min(0.24, 1.2 / liste.length) + 's')
   $('finale').style.setProperty('--anzahl', liste.length)
   $('rangliste').replaceChildren(
     ...liste.map(({ spieler, rang, gesamt, bonus, besterWurf }, k) => {
       const zeile = element('li', rang === 1 ? 'tinte erster' : 'tinte')
-      zeile.style.setProperty('--farbe', spieler.farbe)
+      zeile.style.setProperty('--farbe', farbton(spieler.farbe))
       zeile.style.setProperty('--von-hinten', liste.length - 1 - k)
       const person = element('div', 'person')
       person.append(element('strong', '', spieler.name))
@@ -239,7 +241,7 @@ const zeichneBuch = () => {
   strichliste.append(
     ...siege.map(({ name, farbe, siege }) => {
       const zeile = element('li', 'tinte')
-      zeile.style.setProperty('--farbe', farbe)
+      zeile.style.setProperty('--farbe', farbton(farbe))
       const striche = element('span', 'striche')
       striche.innerHTML = zeichneStriche(siege)
       zeile.append(element('strong', '', name), striche, element('small', '', zahl(siege, 'Sieg', 'Siege')))
@@ -265,7 +267,7 @@ const zeichneBuch = () => {
       ergebnisse.append(
         ...spieler.toSorted((a, b) => b.gesamt - a.gesamt).map(({ name, farbe, gesamt }) => {
           const person = element('span', 'tinte', name + ' ' + gesamt)
-          person.style.setProperty('--farbe', farbe)
+          person.style.setProperty('--farbe', farbton(farbe))
           return person
         }),
       )
@@ -432,7 +434,7 @@ const render = () => {
   const summen = spielerListe.map(spieler => berechneSummen(spieler.punkte))
   board.replaceChildren()
   amZug = bestimmeZug(summen, spielerListe.map(spieler => spieler.einstieg), amZug, startIndex(spielerListe))
-  document.querySelector('main').style.setProperty('--zug', spielerListe[amZug]?.farbe || 'var(--akzent)')
+  document.querySelector('main').style.setProperty('--zug', amZug < 0 ? 'var(--akzent)' : farbton(spielerListe[amZug].farbe))
   save()
   const row = (label, style, fill) => {
     const tr = board.insertRow()
@@ -443,7 +445,7 @@ const render = () => {
     spielerListe.forEach((spieler, j) => {
       const cell = tr.insertCell()
       if (j === amZug) cell.classList.add('am-zug')
-      cell.style.setProperty('--farbe', spieler.farbe)
+      cell.style.setProperty('--farbe', farbton(spieler.farbe))
       fill(cell, spieler, j)
     })
   }
@@ -541,7 +543,8 @@ for (const sheet of sheets) sheet.onscroll = () => {
   for (const andere of sheets) if (andere.scrollWidth === sheet.scrollWidth) andere.scrollLeft = sheet.scrollLeft
 }
 $('farbschema').onclick = wechsleFarbschema
-zeigeFarbschema()
+$('stil').onclick = wechsleStil
+zeigeStil()
 $('add').onclick = () => {
   const frei = colors.find(farbe => !spielerListe.some(spieler => spieler.farbe === farbe))
   const farbe = frei ?? colors[spielerListe.length % colors.length]
@@ -564,7 +567,8 @@ const starteNeuesSpiel = () => {
   setzeStart(spielerListe, start % spielerListe.length)
 }
 $('startwechsel').onclick = () => {
-  setzeStart(spielerListe, (startIndex(spielerListe) + 1) % spielerListe.length)
+  spielerListe = rotiereSpalten(spielerListe, (startIndex(spielerListe) + 1) % spielerListe.length)
+  setzeStart(spielerListe, 0)
   render()
 }
 $('reset').onclick = () => {

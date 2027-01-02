@@ -1,4 +1,4 @@
-// Läuft im Kopf der Seite, damit das gewählte Farbschema schon beim ersten Zeichnen gilt.
+// Läuft im Kopf der Seite, damit Farbschema und Stil schon beim ersten Zeichnen gelten.
 const farbschemaKey = 'kniffelblock.farbschema'
 const dunklesGerät = matchMedia('(prefers-color-scheme:dark)')
 const geräteschema = () => (dunklesGerät.matches ? 'dark' : 'light')
@@ -28,5 +28,27 @@ const wechsleFarbschema = () => {
   } catch {}
   zeigeFarbschema()
 }
+const stilKey = 'kniffelblock.stil'
+let stil = 'klassisch'
+try {
+  if (localStorage.getItem(stilKey) === 'bauhaus') stil = 'bauhaus'
+} catch {}
+const zeigeStil = () => {
+  document.documentElement.dataset.stil = stil
+  // Der Grundton hängt vom Stil ab.
+  zeigeFarbschema()
+  const schalter = document.getElementById('stil')
+  if (!schalter) return
+  const label = stil === 'bauhaus' ? 'Klassischen Stil einschalten' : 'Bauhaus-Stil einschalten'
+  schalter.title = label
+  schalter.setAttribute('aria-label', label)
+}
+const wechsleStil = () => {
+  stil = stil === 'bauhaus' ? 'klassisch' : 'bauhaus'
+  try {
+    localStorage.setItem(stilKey, stil)
+  } catch {}
+  zeigeStil()
+}
 dunklesGerät.addEventListener('change', zeigeFarbschema)
-zeigeFarbschema()
+zeigeStil()

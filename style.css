@@ -1,5 +1,5 @@
 ﻿@font-face{font-family:Handschrift;src:url(fonts/caveat.woff2) format('woff2');font-weight:700}
-:root{color-scheme:light;--tintenanteil:66%;--tintenton:#0b302d;--text:#164541;--leise:#51665d;--grund:#fff5e3;--punkte:#d697512b;--papier:#fffefa;--kopf:#ffebca;--linie:#eee7dc;--rand:#ead5b6;--kante:#f9e6c6;--summe:#e2f6ef;--akzent:#096962;--fortschritt:#096962;--spur:#f0ddbd;--rot:#b83c21;--marke:#ffe5d4;--hover:#ffdb99;--leer:#99ada6;--sperre:#fff9f0;--schraffur:#f5eadc;--sperrtext:#bbafa2;--ziel:#d7ede2;--beliebig:#b9b6a5;--knopfrand:#16454150}
+:root{color-scheme:light;--hand:Handschrift,cursive;--titel:Georgia;--würfel:#d94a31;--auge:#fff9df;--tintenanteil:66%;--tintenton:#0b302d;--text:#164541;--leise:#51665d;--grund:#fff5e3;--punkte:#d697512b;--papier:#fffefa;--kopf:#ffebca;--linie:#eee7dc;--rand:#ead5b6;--kante:#f9e6c6;--summe:#e2f6ef;--akzent:#096962;--fortschritt:#096962;--spur:#f0ddbd;--rot:#b83c21;--marke:#ffe5d4;--hover:#ffdb99;--leer:#99ada6;--sperre:#fff9f0;--schraffur:#f5eadc;--sperrtext:#bbafa2;--ziel:#d7ede2;--beliebig:#b9b6a5;--knopfrand:#16454150}
 :root[data-farbschema=dark]{color-scheme:dark;--tintenanteil:68%;--tintenton:#fff;--text:#f0e6d2;--leise:#a9bab0;--grund:#10211f;--punkte:#ffffff12;--papier:#1a312e;--kopf:#2d4239;--linie:#2b4540;--rand:#36524c;--kante:#0b1917;--summe:#20423c;--akzent:#0b6f67;--fortschritt:#55b8a9;--spur:#3a524c;--rot:#ff9478;--marke:#4b3029;--hover:#3b574f;--leer:#78918a;--sperre:#172b28;--schraffur:#26403b;--sperrtext:#5b736d;--ziel:#2b5a50;--beliebig:#6d837b;--knopfrand:#f0e6d245}
 [data-farbschema=dark] .brand svg>g:first-child{stroke:var(--text)}
 *{box-sizing:border-box}
@@ -10,13 +10,14 @@ main{--spalte:98px;--kategorie:220px;--breite:calc(var(--kategorie) + var(--spie
 header,footer,.bar,.results{grid-column:1/-1}
 header,nav,.brand,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand svg{width:100px}
-h1,h2,.names th,.total th{font:bold italic 64px Georgia;letter-spacing:-.065em;margin:0}
+h1,h2,.names th,.total th{font:bold italic 64px var(--titel);letter-spacing:-.065em;margin:0}
 button,input{font:inherit;font-weight:600;color:inherit;background:transparent;border:0}
 button{cursor:pointer;padding:12px 19px;border:1px solid var(--knopfrand);border-radius:12px}
 #reset{border-color:transparent}
-#farbschema,#buchöffnen{display:flex;align-items:center;justify-content:center;padding:12px;border-color:transparent}
-#farbschema svg,#buchöffnen svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#farbschema,#stil,#buchöffnen{display:flex;align-items:center;justify-content:center;padding:12px;border-color:transparent}
+#farbschema svg,#stil svg,#buchöffnen svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 [data-farbschema=dark] .mond,[data-farbschema=light] .sonne{display:none}
+[data-stil=klassisch] .brand .formen,[data-stil=bauhaus] .brand .würfel{display:none}
 .selected{background:var(--akzent);color:white}
 button:hover{background:var(--hover);color:var(--text)}
 button:disabled{opacity:.45}
@@ -33,10 +34,10 @@ td,.tinte{--tinte:color-mix(in srgb,var(--farbe) var(--tintenanteil),var(--tinte
 td{text-align:center;border-left:1px solid var(--linie)}
 .names>*{height:64px;background:var(--kopf)}
 .names th,.total th{font-size:24px;letter-spacing:-.045em}
-.name{display:block;width:100%;height:100%;padding:0 8px;border:0;border-radius:0;font:700 28px/1.2 Handschrift,cursive;color:var(--tinte);overflow:hidden;text-overflow:ellipsis;touch-action:manipulation}
-#name{width:100%;margin:18px 0;padding:6px 2px;border-bottom:2px solid var(--text);border-radius:0;font:700 34px Handschrift,cursive}
+.name{display:block;width:100%;height:100%;padding:0 8px;border:0;border-radius:0;font:700 28px/1.2 var(--hand);color:var(--tinte);overflow:hidden;text-overflow:ellipsis;touch-action:manipulation}
+#name{width:100%;margin:18px 0;padding:6px 2px;border-bottom:2px solid var(--text);border-radius:0;font:700 34px var(--hand)}
 #name:focus{outline:none;background:var(--kopf)}
-.score button{position:relative;display:block;border:0;width:100%;height:100%;padding:0;border-radius:0;font:700 33px/1 Handschrift,cursive;color:var(--tinte);overflow:hidden}
+.score button{position:relative;display:block;border:0;width:100%;height:100%;padding:0;border-radius:0;font:700 33px/1 var(--hand);color:var(--tinte);overflow:hidden}
 .score button span{display:inline-block;rotate:var(--neigung)}
 .strike svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
 .strike path{vector-effect:non-scaling-stroke}
@@ -44,8 +45,8 @@ td{text-align:center;border-left:1px solid var(--linie)}
 .wurf{display:flex;gap:3px;margin-top:4px}
 .wurf svg{width:19px}
 .score .wurf{margin-top:2px}
-.wurf svg{fill:#fff9df}
-.wurf rect{fill:#d94a31}
+.wurf svg{fill:var(--auge)}
+.wurf rect{fill:var(--würfel)}
 .wurf .beliebig rect{fill:none;stroke:var(--beliebig);stroke-width:2;stroke-dasharray:4 3}
 .score small{position:absolute;right:10px;top:50%;translate:0 -50%;font-size:12px;background:var(--marke);border-radius:6px;padding:2px 6px}
 .sum>*{background:var(--summe);font-weight:700}
@@ -54,8 +55,8 @@ td{text-align:center;border-left:1px solid var(--linie)}
 @media(max-width:640px){.bonusstand{font-size:11px}}
 .results,.total th{background:var(--akzent);color:#fffefa}
 .total>*{height:84px;border-color:#ffffff30}
-.total td{font:bold 32px Georgia;font-variant-numeric:lining-nums tabular-nums}
-.total span{white-space:normal;overflow-wrap:anywhere;display:block;font:700 21px/1 Handschrift,cursive;color:#effff8}
+.total td{font:bold 32px var(--titel);font-variant-numeric:lining-nums tabular-nums}
+.total span{white-space:normal;overflow-wrap:anywhere;display:block;font:700 21px/1 var(--hand);color:#effff8}
 small{font-size:inherit}
 dialog{border:none;border-radius:20px;color:inherit;background:var(--papier);width:min(440px,96vw);padding:24px}
 dialog::backdrop{background:#102e29a6}
@@ -77,8 +78,8 @@ h1{font-size:44px}.brand svg{width:68px}
 @media(max-width:640px){
 main{margin:16px auto;gap:14px;--kategorie:160px;--spalte:58px}
 header,.spielbereich>footer{flex-direction:column}
-nav{width:100%}nav button{flex:1;padding:10px 4px;font-size:14px}
-nav #farbschema,nav #buchöffnen{flex:none;width:44px;align-self:stretch}
+nav{width:100%;gap:6px}nav button{flex:auto;padding:10px 4px;font-size:14px}
+nav #farbschema,nav #stil,nav #buchöffnen{flex:none;width:44px;align-self:stretch}
 th{padding:0 8px;font-size:13px}
 .name{font-size:22px;padding:0 3px}
 .score button{font-size:30px}
@@ -98,7 +99,7 @@ main{--kategorie:138px;--spalte:52px}
 th{padding:0 5px}
 }
 .score button:disabled{background:repeating-linear-gradient(135deg,var(--schraffur),var(--schraffur) 1px,var(--sperre) 1px,var(--sperre) 7px);opacity:1;color:var(--sperrtext);cursor:not-allowed}
-#status{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere;color:var(--text);font:italic bold 22px Georgia;letter-spacing:-.03em;text-transform:none}
+#status{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere;color:var(--text);font:italic bold 22px var(--titel);letter-spacing:-.03em;text-transform:none}
 #status::before{
   content:'';flex:none;width:18px;height:18px;border-radius:4px;transform:rotate(-12deg);
   background:radial-gradient(circle at 27% 27%,white 10%,transparent 12%),
@@ -110,7 +111,7 @@ progress::-moz-progress-bar{background:#e75837}
 #progress::-webkit-progress-value{background:var(--fortschritt)}
 #progress::-moz-progress-bar{background:var(--fortschritt)}
 .names .am-zug{position:relative;background:color-mix(in srgb,var(--zug) 21%,var(--papier))}
-.kreis{position:absolute;inset:0;margin:auto;width:min(100% - 4px,var(--zeichen)*.42em + 1.5em);height:min(1.75em,100% - 6px);font:700 28px Handschrift,cursive;pointer-events:none;overflow:visible;fill:none;stroke:var(--zug);stroke-width:3;stroke-linecap:round}
+.kreis{position:absolute;inset:0;margin:auto;width:min(100% - 4px,var(--zeichen)*.42em + 1.5em);height:min(1.75em,100% - 6px);font:700 28px var(--hand);pointer-events:none;overflow:visible;fill:none;stroke:var(--zug);stroke-width:3;stroke-linecap:round}
 .kreis path{vector-effect:non-scaling-stroke}
 .score .am-zug{background:color-mix(in srgb,var(--zug) 9%,var(--papier))}
 .score .am-zug button:hover{background:color-mix(in srgb,var(--zug) 25%,var(--papier))}
@@ -147,22 +148,22 @@ progress::-moz-progress-bar{background:#e75837}
 #einstieg:empty{display:none}
 #entfernen{color:var(--rot);border-color:transparent}
 #fertig,#finaleschließen{background:var(--akzent);color:white}
-.stempel{display:inline-block;padding:1px 7px;border:2px solid;border-radius:6px;color:var(--rot);font:bold 18px/1.2 Georgia;rotate:-8deg}
+.stempel{display:inline-block;padding:1px 7px;border:2px solid;border-radius:6px;color:var(--rot);font:bold 18px/1.2 var(--titel);rotate:-8deg}
 #siegerblatt,#startwechsel{padding:7px 14px;font-size:13px;white-space:nowrap}
 #finale{width:min(560px,96vw);padding:30px;box-shadow:0 6px var(--kante),0 24px 60px #102e2944}
 .krone,.schwung{display:block;margin:auto}
 .krone{width:106px;color:var(--text)}
 .schwung{width:min(65%,220px);margin:0 auto 18px;fill:none;stroke:var(--rot);stroke-linecap:round;stroke-width:3}
 #finale{--finalzeit:calc(var(--anzahl)*var(--takt))}
-#sieger{margin:0;overflow-wrap:anywhere;font:700 clamp(40px,11vw,60px)/1 Handschrift,cursive;letter-spacing:0;color:var(--tinte);text-align:center}
+#sieger{margin:0;overflow-wrap:anywhere;font:700 clamp(40px,11vw,60px)/1 var(--hand);letter-spacing:0;color:var(--tinte);text-align:center}
 #rangliste{list-style:none;margin:0 0 24px;padding:0}
 #rangliste li{display:flex;align-items:center;gap:14px;padding:12px 14px;border-bottom:1px solid var(--linie)}
 #rangliste .erster{background:var(--kopf);border-radius:14px;border-color:transparent}
-.rang{width:30px;font:italic bold 24px Georgia}
+.rang{width:30px;font:italic bold 24px var(--titel)}
 .person{flex:1;min-width:0;overflow-wrap:anywhere}
-.person strong{margin-right:10px;font:700 30px/1 Handschrift,cursive;color:var(--tinte)}
+.person strong{margin-right:10px;font:700 30px/1 var(--hand);color:var(--tinte)}
 .person small{display:block;margin-top:3px;font-size:13px;color:var(--leise)}
-#rangliste b{font:bold 34px Georgia;font-variant-numeric:lining-nums}
+#rangliste b{font:bold 34px var(--titel);font-variant-numeric:lining-nums}
 #auftritt{display:none}
 @media(prefers-reduced-motion:no-preference){
   .gestempelt{animation:stempeln .4s .3s cubic-bezier(.3,0,.6,1) backwards}
@@ -183,7 +184,7 @@ progress::-moz-progress-bar{background:#e75837}
   #auftritt .wurf svg:nth-child(4){rotate:9deg;animation-delay:.27s}
   #auftritt .wurf svg:nth-child(5){rotate:-5deg;animation-delay:.36s}
   @keyframes fallen{from{translate:0 -80vh;rotate:-300deg}60%{translate:0;animation-timing-function:ease-out}78%{translate:0 -28px;animation-timing-function:ease-in}}
-  #auftritt strong{font:700 clamp(72px,20vw,150px)/1 Handschrift,cursive;color:var(--tinte);padding:0 .1em;animation:schreiben .5s .9s ease-out backwards}
+  #auftritt strong{font:700 clamp(72px,20vw,150px)/1 var(--hand);color:var(--tinte);padding:0 .1em;animation:schreiben .5s .9s ease-out backwards}
 }
 @media(max-width:640px){
   #finale{padding:22px 14px}
@@ -222,19 +223,19 @@ progress::-moz-progress-bar{background:#e75837}
 #seiten ul,#seiten ol,#seiten dl{list-style:none;margin:0;padding:0}
 .leer{margin:0;line-height:1.5;color:var(--leise)}
 .strichliste li{display:flex;align-items:center;gap:14px;padding:6px 0;color:var(--tinte)}
-.strichliste strong{width:32%;font:700 30px/1.1 Handschrift,cursive;overflow-wrap:anywhere}
+.strichliste strong{width:32%;font:700 30px/1.1 var(--hand);overflow-wrap:anywhere}
 .strichliste small,.rekordliste small,.spiele time{font-size:13px;color:var(--leise);white-space:nowrap}
 .striche{flex:1;display:flex;flex-wrap:wrap;gap:6px 9px}
 .striche svg{width:32px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 #seiten .rekordliste{display:grid;grid-template-columns:auto 1fr;margin:16px 0;padding:10px 16px;border-radius:14px;background:var(--kopf)}
 .rekordliste dt,.rekordliste dd{margin:0;padding:6px 0;align-self:baseline}
 .rekordliste dd{display:flex;align-items:baseline;justify-content:flex-end;gap:10px;min-width:0;padding-left:14px}
-.rekordliste span{font:700 25px/1 Handschrift,cursive;overflow-wrap:anywhere;text-align:right}
-.rekordliste b{font:bold 21px Georgia;font-variant-numeric:lining-nums}
+.rekordliste span{font:700 25px/1 var(--hand);overflow-wrap:anywhere;text-align:right}
+.rekordliste b{font:bold 21px var(--titel);font-variant-numeric:lining-nums}
 .rekordliste small{min-width:54px;text-align:right}
 .spiele li{display:flex;align-items:baseline;gap:12px;padding:5px 0;border-bottom:1px solid var(--linie)}
 .spiele time{flex:none;min-width:54px}
-.ergebnisse{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:2px 16px;font:700 24px/1.2 Handschrift,cursive;overflow-wrap:anywhere}
+.ergebnisse{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:2px 16px;font:700 24px/1.2 var(--hand);overflow-wrap:anywhere}
 .ergebnisse span{color:var(--tinte)}
 .spiele button{padding:4px 12px;border-color:transparent;color:var(--leise);font-size:20px}
 .rekord{margin-left:8px}

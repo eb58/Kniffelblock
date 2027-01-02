@@ -232,6 +232,24 @@ browsertest('Farbschema folgt dem Gerät, bis man umschaltet', async () => {
   assert.deepEqual(await schema(), ['dark', null, 'dark'])
 })
 
+browsertest('Bauhaus-Stil umschalten, die Wahl und die Spielerfarben bleiben gespeichert', async () => {
+  const ansicht = () =>
+    inSeite(() => [
+      document.documentElement.dataset.stil,
+      getComputedStyle(document.querySelector('#board .names td')).getPropertyValue('--farbe'),
+      JSON.parse(localStorage.getItem('kniffelblock.v1'))[0].farbe,
+    ])
+  await inSeite(() => localStorage.setItem('kniffelblock.farbschema', 'light'))
+  await ladeSeite()
+  assert.deepEqual(await ansicht(), ['klassisch', '#ed5939', '#ed5939'])
+  await klick('stil')
+  assert.deepEqual(await ansicht(), ['bauhaus', '#c92e20', '#ed5939'])
+  await ladeSeite()
+  assert.deepEqual(await ansicht(), ['bauhaus', '#c92e20', '#ed5939'])
+  await klick('stil')
+  assert.deepEqual(await ansicht(), ['klassisch', '#ed5939', '#ed5939'])
+})
+
 browsertest('Fertige Spiele stehen im Spielebuch, samt Korrektur, Rekord und Löschen', async () => {
   const buch = () =>
     inSeite(() => JSON.parse(localStorage.getItem('kniffelblock.spielebuch') ?? '[]').map(s => s.spieler.map(p => p.name + ' ' + p.gesamt).join(', ')))
@@ -380,16 +398,16 @@ browsertest('Startspieler bestimmen, nach fertigem Spiel reihum wechseln', async
     await klick('ausführen')
   }
   await klick('startwechsel')
-  await prüfe({ status: 'Spieler 2 beginnt', frei: [0, 13] })
+  await prüfe({ namen: ['Spieler 2', 'Spieler 1'], status: 'Spieler 2 beginnt', frei: [13, 0] })
   await ladeSeite()
-  await prüfe({ status: 'Spieler 2 beginnt', frei: [0, 13] })
-  await wähle(0, 1, 3)
+  await prüfe({ namen: ['Spieler 2', 'Spieler 1'], status: 'Spieler 2 beginnt', frei: [13, 0] })
+  await wähle(0, 0, 3)
   assert.equal(await wechselSichtbar(), false)
-  await prüfe({ status: 'Spieler 1 ist am Zug', frei: [13, 0] })
+  await prüfe({ status: 'Spieler 1 ist am Zug', frei: [0, 13] })
   await neuesSpiel()
-  await prüfe({ status: 'Spieler 2 beginnt', frei: [0, 13] })
+  await prüfe({ status: 'Spieler 2 beginnt', frei: [13, 0] })
   await klick('startwechsel')
-  await prüfe({ status: 'Spieler 1 beginnt', frei: [13, 0] })
+  await prüfe({ namen: ['Spieler 1', 'Spieler 2'], status: 'Spieler 1 beginnt', frei: [13, 0] })
   await ladeSpielstand(['Maya', 'Erich', 'Jo'].map((name, j) => ({ name, scores: Array(13).fill(0), beginnt: j === 2 })))
   await neuesSpiel()
   await prüfe({ status: 'Maya beginnt', frei: [13, 0, 0] })

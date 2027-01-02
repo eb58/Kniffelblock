@@ -1,0 +1,97 @@
+/* Zweiter Stil: Grundformen, Grundfarben, Groteskschrift. Überschreibt style.css, solange data-stil=bauhaus gilt. */
+@font-face{font-family:Jost;src:url(fonts/jost.woff2) format('woff2');font-weight:100 900}
+:root[data-stil=bauhaus]{
+  --hand:Jost,Futura,'Century Gothic',sans-serif;--titel:var(--hand);
+  --tintenanteil:62%;--tintenton:#000;--text:#171614;--leise:#5d5a52;--grund:#efebe0;--punkte:transparent;--papier:#faf8f2;--kopf:#faf8f2;--linie:#d9d4c6;--rand:#171614;--kante:transparent;--summe:#e6e1d3;
+  --akzent:#171614;--fortschritt:#171614;--spur:#d3cdbd;--rot:#bf2a1d;--marke:transparent;--hover:#f0c02e;--leer:#77736a;--sperre:#faf8f2;--schraffur:#faf8f2;--sperrtext:#a39e91;--ziel:#f0c02e;--beliebig:#b5afa0;--knopfrand:#171614;
+  --würfel:#fff;--auge:#171614;
+  /* Die gespeicherten Spielerfarben bleiben, nur ihr Farbton wechselt. */
+  --f-ed5939:#c92e20;--f-29877b:#1f4f9c;--f-e6a233:#e5ac00;--f-8672b5:#77736a;--f-4886bf:#37795a
+}
+:root[data-stil=bauhaus][data-farbschema=dark]{
+  --tintenanteil:62%;--tintenton:#fff;--text:#f0ebdd;--leise:#aaa598;--grund:#161513;--papier:#201f1c;--kopf:#201f1c;--linie:#393731;--rand:#f0ebdd;--summe:#2b2925;
+  --akzent:#1f4f9c;--fortschritt:#f0ebdd;--spur:#45423a;--rot:#f0705f;--hover:#4a473f;--leer:#8d887c;--sperre:#201f1c;--schraffur:#201f1c;--sperrtext:#6d695f;--ziel:#4a473f;--beliebig:#69655b;--knopfrand:#f0ebdd;
+  --würfel:#f0ebdd;--auge:#161513;
+  --f-ed5939:#dc4333;--f-29877b:#4478cb;--f-e6a233:#f0b90f;--f-8672b5:#99948a;--f-4886bf:#4c9a75
+}
+[data-stil=bauhaus] *{border-radius:0!important}
+[data-stil=bauhaus] :is(body,button,input){font-family:var(--hand)}
+[data-stil=bauhaus] :is(h1,h2,.names th,.total th,#status,.rang){font-style:normal;font-weight:600;letter-spacing:-.02em}
+[data-stil=bauhaus] :is(h1,.names th,.total th){text-transform:lowercase}
+[data-stil=bauhaus] button,[data-stil=bauhaus] #name{font-weight:500}
+[data-stil=bauhaus] .brand svg{width:72px}
+[data-stil=bauhaus] .brand{gap:20px}
+[data-stil=bauhaus] .wurf rect{rx:0;stroke:var(--leer);stroke-width:1}
+[data-stil=bauhaus] :is(.wurf .beliebig,.wurf:not(:has(svg:not(.beliebig)))){display:none}
+[data-stil=bauhaus] progress::-webkit-progress-value{background:var(--fortschritt)}
+[data-stil=bauhaus] progress::-moz-progress-bar{background:var(--fortschritt)}
+[data-stil=bauhaus] button:focus-visible{outline:3px solid #4478cb!important;outline-offset:2px}
+[data-stil=bauhaus] :is(.score,.names) button:focus-visible{outline-offset:-3px}
+
+/* Tabellen: feine waagerechte Linien, Farbe nur unter den Namen */
+[data-stil=bauhaus] .sheet{border:0;box-shadow:none}
+[data-stil=bauhaus] td{border-left-color:transparent}
+[data-stil=bauhaus] .names>*{border-bottom:3px solid var(--linie)}
+[data-stil=bauhaus] .names td{border-bottom-color:var(--farbe)}
+[data-stil=bauhaus] .name{font-size:20px;font-weight:500;color:var(--text)}
+[data-stil=bauhaus] .names .am-zug .name{font-weight:700}
+[data-stil=bauhaus] .names .ziel{box-shadow:inset 0 0 0 3px var(--text);background:var(--ziel)}
+[data-stil=bauhaus] .kreis{display:none}
+[data-stil=bauhaus] :is(.names,.score,.sum) .am-zug{background:var(--summe)}
+[data-stil=bauhaus] .score .am-zug button:hover{background:var(--spur)}
+[data-stil=bauhaus] .score button{font-size:24px;font-weight:500;color:var(--text)}
+[data-stil=bauhaus] .score button span{rotate:none}
+[data-stil=bauhaus] .strike svg{display:none}
+[data-stil=bauhaus] .strike::before{content:'';position:absolute;inset:calc(50% - 1px) 0 auto;margin:auto;width:22px;height:2px;background:var(--leise)}
+[data-stil=bauhaus] .score small{padding:0;font-weight:400;color:var(--leise)}
+[data-stil=bauhaus] .sum>*{background:var(--papier);font-weight:600}
+[data-stil=bauhaus] .sum progress{height:3px}
+[data-stil=bauhaus] #progress{height:3px}
+[data-stil=bauhaus] .bonusstand{font-weight:400;color:var(--leise)}
+[data-stil=bauhaus] :is(.sum,.bonusstand) progress::-webkit-progress-value{background:var(--leer)}
+[data-stil=bauhaus] :is(.sum,.bonusstand) progress::-moz-progress-bar{background:var(--leer)}
+[data-stil=bauhaus] .total td{font-weight:600}
+[data-stil=bauhaus][data-farbschema=dark] :is(.results,.total th){background:var(--summe)}
+[data-stil=bauhaus] .total>*{border-color:transparent}
+[data-stil=bauhaus] .total .am-zug{background:none}
+[data-stil=bauhaus] .total span{margin-bottom:2px;font-size:15px;font-weight:400;color:#f0ebdd}
+[data-stil=bauhaus] #status::before{border-radius:50%!important;transform:none;background:var(--zug)}
+
+/* Masken */
+[data-stil=bauhaus] dialog{border-top:8px solid var(--rand);box-shadow:none}
+[data-stil=bauhaus] dialog::backdrop{background:#161513b3}
+[data-stil=bauhaus] #name{font-size:26px}
+[data-stil=bauhaus] #ausführen{background:#bf2a1d}
+[data-stil=bauhaus] #options .haken:not(.selected){color:var(--text)}
+[data-stil=bauhaus] .haken svg{stroke-linecap:butt;stroke-linejoin:miter}
+[data-stil=bauhaus] .stempel{padding:0;border:0;font-size:15px;font-weight:600;rotate:none}
+[data-stil=bauhaus] :is(.krone,.schwung){display:none}
+[data-stil=bauhaus] #sieger{margin-bottom:20px;padding-bottom:14px;border-bottom:8px solid var(--farbe);font-size:clamp(32px,8vw,46px);font-weight:600;letter-spacing:-.02em;text-align:left;color:var(--text)}
+[data-stil=bauhaus] .person strong{font-size:22px;font-weight:600}
+[data-stil=bauhaus] #rangliste b{font-size:28px;font-weight:600}
+[data-stil=bauhaus] #rangliste .erster{background:var(--summe)}
+[data-stil=bauhaus] #seiten .rekordliste{background:var(--summe)}
+[data-stil=bauhaus] :is(.strichliste strong,.rekordliste span,.rekordliste b){font-size:19px;font-weight:500}
+[data-stil=bauhaus] .ergebnisse{font-size:17px;font-weight:500}
+[data-stil=bauhaus] .striche svg{stroke-linecap:butt}
+@media(max-width:980px){
+  [data-stil=bauhaus] .brand svg{width:52px}
+}
+@media(max-width:640px){
+  [data-stil=bauhaus] .brand svg{width:40px}
+  [data-stil=bauhaus] .brand{gap:12px}
+  [data-stil=bauhaus] .name{font-size:15px}
+  [data-stil=bauhaus] .score button{font-size:21px}
+  [data-stil=bauhaus] .total span{font-size:13px}
+}
+@media(max-width:440px){
+  [data-stil=bauhaus] main:has(#board .names td:nth-of-type(4)) .name{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+  [data-stil=bauhaus] #auftritt .wurf svg{rotate:none;animation:aufdecken .35s ease-out backwards}
+  [data-stil=bauhaus] #auftritt .wurf svg:nth-child(2){animation-delay:.12s}
+  [data-stil=bauhaus] #auftritt .wurf svg:nth-child(3){animation-delay:.24s}
+  [data-stil=bauhaus] #auftritt .wurf svg:nth-child(4){animation-delay:.36s}
+  [data-stil=bauhaus] #auftritt .wurf svg:nth-child(5){animation-delay:.48s}
+  [data-stil=bauhaus] #auftritt strong{font-size:clamp(56px,15vw,120px);font-weight:600;letter-spacing:-.03em;color:var(--text)}
+}

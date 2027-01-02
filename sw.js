@@ -1,11 +1,12 @@
 // Hält alle Dateien einer Fassung gemeinsam bereit, damit nie alte und neue gemischt werden.
 // Nach jeder Änderung an einer der Dateien nennt sw.test.js die neue Version.
-const version = '473a03e8e2'
+const version = '063010e9ed'
 const cacheName = 'kniffelblock-' + version
 const dateien = [
   './',
   'index.html',
   'style.css',
+  'bauhaus.css',
   'farbschema.js',
   'scores.js',
   'spielebuch.js',
@@ -16,6 +17,7 @@ const dateien = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'fonts/caveat.woff2',
+  'fonts/jost.woff2',
 ]
 // Die Version in der Adresse umgeht Zwischenspeicher, die noch die alte Datei haben.
 const ladeFassung = async () => {
